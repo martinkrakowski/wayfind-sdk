@@ -1,0 +1,23 @@
+{
+  "count": 3,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "space_id": 202,
+      "name": "Books and More",
+      "floor_num": 2
+    },
+    {
+      "poi_id": 503,
+      "name": "Bookshop till",
+      "floor_num": 2
+    },
+    {
+      "type": "space",
+      "id": 99999,
+      "name": "Not in the venue",
+      "floor_num": 1
+    }
+  ]
+}

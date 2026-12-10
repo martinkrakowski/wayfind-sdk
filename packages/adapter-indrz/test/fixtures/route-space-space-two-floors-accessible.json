@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "route_info": {
+    "start_name": "A",
+    "end_name": "B",
+    "route_markers": []
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -3339568.03,
+            5621563.99
+          ],
+          [
+            -3339501.23,
+            5621563.99
+          ]
+        ]
+      },
+      "properties": {
+        "floor": 1,
+        "network_type": "indoor"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -3339501.23,
+            5621563.99
+          ],
+          [
+            -3339501.23,
+            5621537.23
+          ]
+        ]
+      },
+      "properties": {
+        "floor": 1,
+        "network_type": "link_x"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -3339501.23,
+            5621537.23
+          ],
+          [
+            -3339478.97,
+            5621537.23
+          ]
+        ]
+      },
+      "properties": {
+        "floor": 2,
+        "network_type": "indoor"
+      }
+    }
+  ]
+}

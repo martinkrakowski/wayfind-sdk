@@ -1,0 +1,39 @@
+{
+  "count": 2,
+  "next": "http://internal.example/api/v1/buildings/1/floors/12/spaces/?page=2",
+  "previous": null,
+  "results": [
+    {
+      "id": 201,
+      "floor_num": 2,
+      "short_name": "Gallery",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -3339556.4,
+              5621556.88
+            ],
+            [
+              -3339443.15,
+              5621556.88
+            ],
+            [
+              -3339443.15,
+              5621571.05
+            ],
+            [
+              -3339556.4,
+              5621571.05
+            ],
+            [
+              -3339556.4,
+              5621556.88
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

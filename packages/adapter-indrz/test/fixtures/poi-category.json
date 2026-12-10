@@ -1,0 +1,14 @@
+[
+  {
+    "id": 7,
+    "cat_name": "Info",
+    "cat_name_en": "Information",
+    "cat_name_de": "Auskunft"
+  },
+  {
+    "id": 8,
+    "cat_name": "Cash",
+    "cat_name_en": "Cash machines",
+    "cat_name_de": "Geldautomaten"
+  }
+]

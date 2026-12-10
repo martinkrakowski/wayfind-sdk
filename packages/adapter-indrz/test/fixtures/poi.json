@@ -1,0 +1,79 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3339501.23,
+          5621537.23
+        ]
+      },
+      "properties": {
+        "id": 501,
+        "floor_num": 1,
+        "name": "Information",
+        "name_en": "Information Desk",
+        "name_de": "Auskunft",
+        "category": {
+          "id": 7,
+          "cat_name": "Info",
+          "cat_name_en": "Information",
+          "cat_name_de": "Auskunft"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3339540.2,
+          5621584.46
+        ]
+      },
+      "properties": {
+        "id": 502,
+        "floor_num": 1,
+        "name": "Cash machine",
+        "category": {
+          "cat_name": "Cash"
+        },
+        "space_id": 102
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3339517.93,
+          5621584.46
+        ]
+      },
+      "properties": {
+        "id": 503,
+        "floor_num": 2,
+        "name_en": "Bookshop till",
+        "category": "Shop",
+        "space_id": 202
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3339529.06,
+          5621584.46
+        ]
+      },
+      "properties": {
+        "id": 504,
+        "floor_num": 9,
+        "name": "Outside the venue"
+      }
+    }
+  ]
+}
