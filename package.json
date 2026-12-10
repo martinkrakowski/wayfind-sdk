@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/fixtures && tsc --noEmit -p packages/maplibre && tsc --noEmit -p packages/react && tsc --noEmit -p packages/cli && tsc --noEmit -p packages/adapter-indrz",
     "check:names": "node scripts/check-forbidden-terms.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:names && npm run check:boundaries"
+    "check:size": "node scripts/check-size.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:names && npm run check:boundaries && npm run check:size"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -1,8 +1,66 @@
 # wayfind-sdk
 
-An open-source TypeScript SDK for indoor wayfinding: venue data, multi-floor and step-free routing, turn-by-turn instructions, and map rendering with MapLibre GL JS. Self-hosted, with no vendor lock-in.
+An open-source TypeScript SDK for indoor wayfinding. It takes a venue as one GeoJSON file, routes across floors and step-free, writes turn-by-turn instructions, and draws the venue and route with MapLibre GL JS, with no backend required.
 
-> Status: early development. The design briefs are in `docs/briefs/`.
+> Status: early development. Nothing is published to npm yet, and the `@wayfind-sdk` scope is a working name. The design briefs are in `docs/briefs/`.
+
+## Install
+
+Work from a clone until the first release (Node 20 or newer):
+
+```
+git clone https://github.com/martinkrakowski/wayfind-sdk.git
+cd wayfind-sdk
+npm ci
+npm run check   # lint, typecheck, test, build, size budget, forbidden-names and boundary checks
+```
+
+After publishing: `npm install @wayfind-sdk/core`, plus `@wayfind-sdk/maplibre` and `maplibre-gl` for a map.
+
+## Quickstart
+
+```ts
+import { buildManeuvers, createLocalRouter, formatManeuver, parseVenue } from '@wayfind-sdk/core';
+import { harbourMall } from '@wayfind-sdk/fixtures';
+
+const venue = parseVenue(harbourMall);
+const router = createLocalRouter(venue);
+
+const result = router.routeSync({ origin: 'op-west-entrance', destination: 'occ-tidewater-books' });
+if (!result.ok) throw new Error(result.message);
+
+for (const leg of result.route.legs) {
+  for (const maneuver of buildManeuvers(leg, venue)) {
+    console.log(formatManeuver(maneuver, { venue, destinationName: 'Tidewater Books' }));
+  }
+}
+// Start walking
+// Turn left at Northlight Optics
+// Arrive at Tidewater Books
+```
+
+The map version is in [docs/getting-started.md](docs/getting-started.md).
+
+## The venue format
+
+A venue is one GeoJSON `FeatureCollection` with a `wayfind` member and features of eight kinds: `level`, `space`, `opening`, `occupant`, `poi`, `node`, `edge` (the hand-authored navigation graph) and `connector` (stairs, escalators, elevators and ramps between levels). Positions are `[lng, lat]`; units are in field names (`distanceM`, `durationS`, `bearingDeg`). `parseVenue` validates and applies defaults; `wayfind validate venue.json` does the same from the command line. Every property, default and validation code is in [docs/venue-format.md](docs/venue-format.md).
+
+## API
+
+| Need | Call | Package |
+|---|---|---|
+| Check a venue | `validateVenue(json)` returns a report; `parseVenue(json)` returns a `Venue` or throws | core |
+| Look things up | `venue.level(id)`, `space(id)`, `occupantsOfSpace(id)`, `pointOf(id)`, `bounds(levelId?)` | core |
+| Route | `createLocalRouter(venue).routeSync(request)` or `await route(request)`; options `via`, `accessible`, `avoidConnectorTypes` | core |
+| Rank places | `router.rank(origin, candidates)` | core |
+| Instructions | `buildManeuvers(leg, venue)`, `formatManeuver(m, options)`, `formatDistance`, `formatDuration` | core |
+| Plug in a server | implement `RoutingProvider` | core |
+| Draw the venue | `attachVenue(map, venue, { Marker })` returns a controller (levels, markers, clicks, labels) | maplibre |
+| Draw a route | `createRouteOverlay(controller)`, `fitRoute`, `fitFeatures`, `focusManeuver` | maplibre |
+| React | Placeholder: bindings in `@wayfind-sdk/react`, documented in its README when they land | react |
+| Adapters | Placeholder: `@wayfind-sdk/adapter-indrz`, documented when it lands | adapter-indrz |
+
+Routing is explained in [docs/routing.md](docs/routing.md), the map in [docs/maplibre.md](docs/maplibre.md), and the package layout and known limits in [docs/architecture.md](docs/architecture.md). See [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## Packages
 
@@ -43,4 +101,4 @@ Descriptions summarise each project's own materials; check them for current stat
 
 ## License
 
-MIT
+MIT. The synthetic venue data in `@wayfind-sdk/fixtures` is CC0 (see `packages/fixtures/LICENSE-DATA`).
