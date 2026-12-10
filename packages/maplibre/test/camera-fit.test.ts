@@ -102,8 +102,10 @@ describe('moveDuration', () => {
     expect(moveDuration({ ...near, base: 5000, distancePx: 5000 }, tokens)).toBe(1200);
   });
 
-  it('lengthens a half turn so the bearing rate stays at or under the cap', () => {
-    const ms = moveDuration({ ...near, bearingChangeDeg: 180, peakSlope: 2 }, tokens);
-    expect((180 * 2) / (ms / 1000)).toBeLessThanOrEqual(tokens.maxBearingRateDegPerSec + 1e-9);
+  it('lengthens a small turn toward the rate cap but never past the maximum', () => {
+    const ms = moveDuration({ ...near, base: 250, bearingChangeDeg: 60, peakSlope: 2 }, tokens);
+    expect((60 * 2) / (ms / 1000)).toBeLessThanOrEqual(tokens.maxBearingRateDegPerSec + 1e-9);
+    expect(moveDuration({ ...near, bearingChangeDeg: 170, peakSlope: 2.2 }, tokens)).toBeLessThanOrEqual(1200);
+    expect(moveDuration({ ...near, bearingChangeDeg: 180, distancePx: 5000, peakSlope: 4 }, tokens)).toBe(1200);
   });
 });

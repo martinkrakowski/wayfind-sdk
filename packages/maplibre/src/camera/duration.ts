@@ -19,8 +19,8 @@ const FULL_ZOOM_CHANGE = 4;
 
 /**
  * Scale a move's base duration by how far it goes and how much it turns, clamp to the token range, then
- * lengthen it if needed so the bearing, at the fastest point of the curve, never turns faster than the cap
- * (the cap wins over the maximum).
+ * lengthen it toward the bearing-rate cap (a comfort target, measured at the fastest point of the curve), and clamp
+ * again: the maximum duration always wins, so a large turn may exceed the cap.
  */
 export function moveDuration(shape: MoveShape, tokens: MotionTokens): number {
   const distance = Math.min(1, shape.distancePx / Math.max(1, shape.viewportDiagonalPx));
@@ -30,5 +30,5 @@ export function moveDuration(shape: MoveShape, tokens: MotionTokens): number {
   const { min, max } = tokens.duration;
   const scaled = Math.min(max, Math.max(min, shape.base * factor));
   const rateLimited = ((Math.abs(shape.bearingChangeDeg) * (shape.peakSlope ?? 1)) / tokens.maxBearingRateDegPerSec) * 1000;
-  return Math.max(scaled, rateLimited);
+  return Math.min(max, Math.max(scaled, rateLimited));
 }

@@ -72,7 +72,7 @@ test.describe('M3 padding-aware framing', () => {
 });
 
 // ---- M1, M4: eased, bounded, shortest and capped rotation ----
-test('M1 and M4: frameVenue turning 170 degrees is eased, short way, no overshoot, rate capped', async ({ page }) => {
+test('M1 and M4: frameVenue turning 170 degrees is eased, within 1200 ms, short way, no overshoot', async ({ page }) => {
   await openScene(page, 'G24', 'light');
   const result = await page.evaluate(async () => {
     const w = window.__wayfind;
@@ -93,8 +93,8 @@ test('M1 and M4: frameVenue turning 170 degrees is eased, short way, no overshoo
   // 350 -> 160 is 170 degrees the short way (through north) against 190 the other way; path is degrees turned so far.
   const path = result.samples.map((s) => ((s.bearing - 350 + 540) % 360) - 180);
   expect(result.ms).toBeGreaterThanOrEqual(250);
-  // The rate cap is on the fastest point of the curve (about 2.2 times the average), so a half turn takes about 3.1 s.
-  expect(result.ms).toBeLessThanOrEqual(3500);
+  // The 1200 ms maximum wins over the rate cap (400 ms for scheduling slack).
+  expect(result.ms).toBeLessThanOrEqual(1600);
   // Monotone, never past the target, never back.
   for (let i = 1; i < path.length; i++) expect(path[i] ?? 0).toBeGreaterThanOrEqual((path[i - 1] ?? 0) - 1e-6);
   expect(Math.max(...path)).toBeLessThanOrEqual(170 + 1e-3);
@@ -103,13 +103,6 @@ test('M1 and M4: frameVenue turning 170 degrees is eased, short way, no overshoo
   const total = result.samples.at(-1)?.t ?? 1;
   const deviation = Math.max(...result.samples.map((s, i) => Math.abs((path[i] ?? 0) / 170 - s.t / total)));
   expect(deviation).toBeGreaterThan(0.05);
-  // Rate cap: over any 100 ms window the bearing moves at most 120 deg/s, with 15% for timer jitter.
-  for (const a of result.samples) {
-    const b = result.samples.find((s) => s.t - a.t >= 100);
-    if (!b) break;
-    const rate = (Math.abs(b.bearing - a.bearing) / (b.t - a.t)) * 1000;
-    expect(rate).toBeLessThanOrEqual(120 * 1.15);
-  }
 });
 
 // ---- M6: interruption ----
