@@ -210,3 +210,20 @@ Without `interaction`, `select`, `setFocusedUnit`, `setDisabled` and `getUnitsIn
 - **Announcements.** A polite `<output>` inside the map says "X selected", "Selection cleared", "Showing <floor>" and, from `CameraDirector.frameStep`, "Step n of m: <instruction>".
 - **React.** `<MapUnitList />` is the text equivalent of the map: the named units in view on the floor, as buttons. Focusing one rings it on the map and pans to it; pressing it selects it. It is visually hidden until a button has keyboard focus (needs `markers.css`) unless `visible` is set. `<MapControls />` renders unstyled zoom, rotate, tilt and recentre buttons for people who cannot pinch. `onSelect` on `VenueMapView` reports selection.
 - **Themes.** `theme: 'auto'` picks the high-contrast theme under `prefers-contrast: more`; the choice is made when the theme is resolved, not live. `markers.css` has `forced-colors` rules so markers keep their shapes.
+
+## Optional three.js layer (experimental)
+
+```ts
+import { enableThree } from '@wayfind-sdk/maplibre/three';
+
+const three = enableThree(map, { route: true, connectors: true });
+three.setRoute(route, { progress: 0.4, offsetOf });   // a rounded tube; walked and remaining colours come from the theme
+three.setProgress(0.6);                               // one uniform write, no geometry rebuilt
+three.setConnectors(venue, { stacked: true });         // escalators as sloped ramps
+three.dispose();                                       // removes the layer and shows the native layers again
+```
+
+- **Opt-in by construction.** The entry lives at `@wayfind-sdk/maplibre/three` and `three` is an optional peer dependency of it alone. No other entry imports it, and `npm run check:size` fails if one bundles `src/three` or imports `three`. Hosts that never import this entry add zero bytes.
+- **Depth.** The layer is a custom layer in `3d` rendering mode, so it shares the map's depth buffer and blocks in front of the tube hide it. It repaints only when the content changes, so an idle map stays idle.
+- **What it replaces.** While it draws, the native route layers and connector forms are hidden; `dispose` and `clearRoute` show them again. Both are set through `visibility`, so do not toggle those layers yourself while it is on.
+- **Limits.** Progress is a fraction of the tube's length, which follows the drawn polyline and, across a floor change, the straight line between levels. No models or textures are loaded; everything is generated geometry. Visual goldens and a frame-time comparison are not recorded yet (`docs/perf/2026-12-10-p9.md`).

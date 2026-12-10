@@ -29,6 +29,7 @@
     "test:visual:update": "bash scripts/visual-docker.sh --update-snapshots",
     "perf:geometry": "node scripts/perf/geometry.mjs",
     "perf:tour": "node scripts/perf/tour.mjs",
+    "perf:three": "node scripts/perf/three-check.mjs",
     "perf:first-render": "node scripts/perf/first-render.mjs"
   },
   "devDependencies": {
