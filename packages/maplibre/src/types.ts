@@ -73,6 +73,8 @@ export interface MarkerOptions {
   onActivate?: () => void;
 }
 export interface HereOptions { label?: string }
+/** Layers that draw and answer pointer queries for the active level, once something else owns the level drawing. */
+export interface LevelLayers { hit: readonly string[]; occluders: readonly string[] }
 export interface AttachVenueOptions {
   /** Pass maplibregl.Marker. Required: labels and markers use it. */
   Marker: MarkerConstructor;
@@ -107,6 +109,11 @@ export interface VenueMapController {
   setTheme(theme: ThemeInput): void;
   getLevel(): LevelId;
   setLevel(levelId: LevelId): void;
+  /**
+   * For the multi-floor controller: hide this controller's own level layers and use `layers` for pointer hits and for
+   * covering markers. After this, `setLevel` no longer changes any layer filter. Call again to change the layers.
+   */
+  useLevelLayers(layers: LevelLayers): void;
   setSpaceState(spaceId: FeatureId, state: SpaceState | null): void;
   addMarker(options: MarkerOptions): MarkerHandle;
   /** The "you are here" marker: a floor-aligned pulse ring that is never hidden. `null` removes it. */

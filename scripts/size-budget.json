@@ -1,4 +1,5 @@
 {
   "core": { "maxGzipBytes": 15360 },
-  "maplibre": { "maxGzipBytes": 24576 }
+  "maplibre": { "maxGzipBytes": 24576 },
+  "maplibre/floors": { "maxGzipBytes": 12288 }
 }

@@ -17,6 +17,11 @@ export const ENTRIES = {
     entry: join(root, 'packages/maplibre/src/index.ts'),
     externals: ['maplibre-gl', '@wayfind-sdk/core'],
   },
+  // The opt-in multi-floor entry. Measured on its own, shared code included, so it is a ceiling, not an addition.
+  'maplibre/floors': {
+    entry: join(root, 'packages/maplibre/src/floors/index.ts'),
+    externals: ['maplibre-gl', '@wayfind-sdk/core'],
+  },
 };
 
 /** Gzipped size in bytes of the minified ESM bundle of `entry`. */

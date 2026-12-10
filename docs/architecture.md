@@ -39,7 +39,7 @@ The reason is cost: server-side users and other renderers must not pay for a map
 
 ## Size budget
 
-`npm run check:size` bundles `core` and `maplibre` with esbuild (ESM, minified; `maplibre-gl` external, and `core` external for the `maplibre` bundle), gzips the result and fails when it exceeds `scripts/size-budget.json`. Budgets: core 15 kB, maplibre 16 kB (raised from 10 kB when the theme tokens and 3D cartography landed in P1; the polish brief's own ceiling is 40 kB). It prints a table of actual sizes. `npm run check` runs it.
+`npm run check:size` bundles `core` and `maplibre` with esbuild (ESM, minified; `maplibre-gl` external, and `core` external for the `maplibre` bundle), gzips the result and fails when it exceeds `scripts/size-budget.json`. Budgets: core 15 kB, maplibre 24 kB (raised from 10 kB as the 3D work landed; the polish brief's own ceiling is 40 kB), and the opt-in `maplibre/floors` entry 12 kB. The floors entry is measured on its own with the code it shares, so it is a ceiling rather than an addition to the main bundle; it is a separate entry so an app that shows one level at a time pays nothing for multi-floor drawing. It prints a table of actual sizes. `npm run check` runs it.
 
 ## Data flow
 

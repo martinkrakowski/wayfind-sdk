@@ -17,6 +17,7 @@
       "@wayfind-sdk/core/testing": ["./packages/core/src/testing/index.ts"],
       "@wayfind-sdk/core": ["./packages/core/src/index.ts"],
       "@wayfind-sdk/fixtures": ["./packages/fixtures/src/index.ts"],
+      "@wayfind-sdk/maplibre/floors": ["./packages/maplibre/src/floors/index.ts"],
       "@wayfind-sdk/maplibre/testing": ["./packages/maplibre/src/testing/index.ts"],
       "@wayfind-sdk/maplibre": ["./packages/maplibre/src/index.ts"],
       "@wayfind-sdk/react": ["./packages/react/src/index.ts"],
