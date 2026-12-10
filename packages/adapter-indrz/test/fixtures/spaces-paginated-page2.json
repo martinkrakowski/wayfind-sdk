@@ -1,0 +1,39 @@
+{
+  "count": 2,
+  "next": null,
+  "previous": "http://internal.example/api/v1/buildings/1/floors/12/spaces/",
+  "results": [
+    {
+      "id": 202,
+      "floor_num": 2,
+      "short_name": "Books and More",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -3339556.4,
+              5621571.05
+            ],
+            [
+              -3339528.1,
+              5621571.05
+            ],
+            [
+              -3339528.1,
+              5621606.44
+            ],
+            [
+              -3339556.4,
+              5621606.44
+            ],
+            [
+              -3339556.4,
+              5621571.05
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
