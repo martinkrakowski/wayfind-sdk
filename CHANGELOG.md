@@ -17,5 +17,6 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - `@wayfind-sdk/react`: `cartography` and `wayfindTheme` props on `VenueMapView`.
 - Example: map theme selector, `?venue=greenfield`, and a deterministic scene harness (`?harness=1&scene=G02&theme=dark`).
 - Visual tests: Playwright goldens generated and compared only inside a pinned amd64 container (`npm run test:visual:docker`, `test:visual:update`), plus numeric colour assertions that also run locally (`npm run test:visual`).
+- `@wayfind-sdk/maplibre`: symbol labels (`cartography` with `labels`): unit names at the pole of inaccessibility, fitted to the unit's on-screen width, lifted onto roofs, with 13 original vector icons, `setPinnedLabels`, `setLabelScale`, `setHere`, HTML markers with rank, occlusion fading and flat-on-floor placement, `markers.css`, and the bundled Inter latin 600 face (SIL OFL 1.1) as `fonts/wayfind-sans.woff2`. `@wayfind-sdk/react`: `<Marker>`.
 - Documentation: venue format, getting started, routing, MapLibre and architecture.
 - `@wayfind-sdk/maplibre`: `createRouteController`, depth-correct route rendering for the 3D cartography (under the blocks with an x-ray copy, walked and remaining colours with smooth progress, chevrons, rounded corners, optional sheen, lowered blocks while navigating), and harness scenes G12 to G17.

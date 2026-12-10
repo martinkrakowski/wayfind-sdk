@@ -19,12 +19,26 @@ export interface MapLike {
   easeTo(options: Record<string, unknown>): unknown;
   getZoom(): number;
   getMaxPitch(): number;
-  getCanvas(): { style: { cursor: string } };
+  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null };
   setPaintProperty(layerId: string, name: string, value: unknown): unknown;
   setLight(light: Record<string, unknown>): unknown;
+  setLayoutProperty(layerId: string, name: string, value: unknown): unknown;
+  addImage(id: string, image: unknown, options?: { pixelRatio?: number; sdf?: boolean }): unknown;
+  updateImage(id: string, image: unknown): unknown;
+  hasImage(id: string): boolean;
+  removeImage(id: string): unknown;
+  project(lngLat: [number, number]): { x: number; y: number };
+  getPitch(): number;
 }
 export interface MarkerLike { setLngLat(lngLat: [number, number]): unknown; addTo(map: any): unknown; remove(): unknown; getElement(): HTMLElement }
-export type MarkerConstructor = new (options: { element: HTMLElement; anchor?: string }) => MarkerLike;
+export interface MarkerConstructorOptions {
+  element: HTMLElement;
+  anchor?: string;
+  /** `map` lays the marker on the floor plane; the default keeps it facing the viewer. */
+  pitchAlignment?: 'map' | 'viewport';
+  rotationAlignment?: 'map' | 'viewport';
+}
+export type MarkerConstructor = new (options: MarkerConstructorOptions) => MarkerLike;
 
 export interface VenueTheme {
   levelFill: string;
@@ -40,6 +54,25 @@ export interface VenueTheme {
 export interface SpaceState { selected?: boolean; hover?: boolean; color?: string | null }
 export interface VenueClickEvent { point: VenuePoint; spaces: Space[]; occupants: Occupant[] }
 export interface MarkerHandle { setPoint(at: VenuePoint): void; remove(): void }
+/** `always` is never hidden or faded; `high` wins a screen collision over `normal`. */
+export type MarkerRank = 'always' | 'high' | 'normal';
+export interface MarkerOptions {
+  at: VenuePoint;
+  element: HTMLElement;
+  anchor?: string;
+  allLevels?: boolean;
+  /** Default `normal`. */
+  rank?: MarkerRank;
+  /** Metres above the floor the marker's anchor sits at: `roof` is the block height under it. Default `ground`. */
+  altitude?: 'ground' | 'roof' | number;
+  /** Lie on the floor plane instead of facing the viewer. */
+  flat?: boolean;
+  /** Accessible name. */
+  label?: string;
+  /** Click, Enter or Space. Makes the marker a button. */
+  onActivate?: () => void;
+}
+export interface HereOptions { label?: string }
 export interface AttachVenueOptions {
   /** Pass maplibregl.Marker. Required: labels and markers use it. */
   Marker: MarkerConstructor;
@@ -75,7 +108,13 @@ export interface VenueMapController {
   getLevel(): LevelId;
   setLevel(levelId: LevelId): void;
   setSpaceState(spaceId: FeatureId, state: SpaceState | null): void;
-  addMarker(options: { at: VenuePoint; element: HTMLElement; anchor?: string; allLevels?: boolean }): MarkerHandle;
+  addMarker(options: MarkerOptions): MarkerHandle;
+  /** The "you are here" marker: a floor-aligned pulse ring that is never hidden. `null` removes it. */
+  setHere(at: VenuePoint | null, options?: HereOptions): void;
+  /** Spaces whose labels are always shown and win placement. Needs `cartography` and `labels`. */
+  setPinnedLabels(spaceIds: readonly FeatureId[]): void;
+  /** Multiplies label text size and amenity icon size (1 is the theme's size). Needs `cartography` and `labels`. */
+  setLabelScale(scale: number): void;
   on(type: 'click', handler: (event: VenueClickEvent) => void): () => void;
   on(type: 'levelchange', handler: (event: { levelId: LevelId; previous: LevelId }) => void): () => void;
   on(type: 'themechange', handler: (event: { theme: WayfindTheme }) => void): () => void;
