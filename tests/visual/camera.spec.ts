@@ -85,19 +85,29 @@ test('M1 and M4: frameVenue turning 170 degrees is eased, within 1200 ms, short 
     const t0 = performance.now();
     const onMove = (): void => void samples.push({ t: performance.now() - t0, bearing: w.map.getBearing() });
     w.map.on('move', onMove);
+    // The duration the director asks MapLibre for. It is the move's contract; the wall clock also holds the renderer.
+    const scheduled: number[] = [];
+    const easeTo = w.map.easeTo.bind(w.map);
+    w.map.easeTo = (options, eventData) => {
+      scheduled.push(options.duration ?? Number.NaN);
+      return easeTo(options, eventData);
+    };
     await w.camera.frameVenue({ bearing: 160 });
     const ms = performance.now() - t0;
     w.map.off('move', onMove);
-    return { samples, ms };
+    w.map.easeTo = easeTo;
+    return { samples, ms, scheduled };
   });
   // 350 -> 160 is 170 degrees the short way (through north) against 190 the other way; path is degrees turned so far.
   const path = result.samples.map((s) => ((s.bearing - 350 + 540) % 360) - 180);
   expect(result.ms).toBeGreaterThanOrEqual(250);
-  // The 1200 ms maximum wins over the rate cap (400 ms for scheduling slack). The clock starts at the first frame the
-  // move produced: on a two-core software-GL runner the first frame after the call can wait over a second for the
-  // renderer, and that wait is the host's, not the move's.
-  const firstFrame = result.samples[0]?.t ?? 0;
-  expect(result.ms - firstFrame).toBeLessThanOrEqual(1600);
+  // The 1200 ms maximum wins over the rate cap, so the scheduled duration is within the token range.
+  expect(result.scheduled).toHaveLength(1);
+  expect(result.scheduled[0]).toBeGreaterThanOrEqual(250);
+  expect(result.scheduled[0]).toBeLessThanOrEqual(1200);
+  // The wall clock adds frame time. Software GL on a two-core runner takes seconds per frame at pitch 45, so only
+  // a generous ceiling is left here; the motion's own length is the scheduled duration above.
+  expect(result.ms).toBeLessThanOrEqual(10_000);
   // Monotone, never past the target, never back.
   for (let i = 1; i < path.length; i++) expect(path[i] ?? 0).toBeGreaterThanOrEqual((path[i - 1] ?? 0) - 1e-6);
   expect(Math.max(...path)).toBeLessThanOrEqual(170 + 1e-3);
