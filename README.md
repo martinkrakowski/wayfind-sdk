@@ -57,10 +57,82 @@ A venue is one GeoJSON `FeatureCollection` with a `wayfind` member and features 
 | Plug in a server | implement `RoutingProvider` | core |
 | Draw the venue | `attachVenue(map, venue, { Marker })` returns a controller (levels, markers, clicks, labels) | maplibre |
 | Draw a route | `createRouteOverlay(controller)`, `fitRoute`, `fitFeatures`, `focusManeuver` | maplibre |
-| React | Placeholder: bindings in `@wayfind-sdk/react`, documented in its README when they land | react |
-| Adapters | Placeholder: `@wayfind-sdk/adapter-indrz`, documented when it lands | adapter-indrz |
+| React | `WayfindProvider`, `useRoute`, `VenueMapView`, `RouteLayer` (see [React](#react)) | react |
+| Adapters | `createGeoJsonAdapter(source)`, `searchVenue(venue, query)`, `runAdapterConformance(suite)` | core, `core/testing` |
+| INDRZ | `createIndrzAdapter({ baseUrl })` (see [Adapters](#adapters)) | adapter-indrz |
 
 Routing is explained in [docs/routing.md](docs/routing.md), the map in [docs/maplibre.md](docs/maplibre.md), and the package layout and known limits in [docs/architecture.md](docs/architecture.md). See [CHANGELOG.md](CHANGELOG.md) for changes.
+
+## React
+
+`@wayfind-sdk/react` provides a provider, hooks and a map component. You supply the map library: pass `createMap` and `Marker` from `maplibre-gl`. Peer dependencies are `react` and `react-dom` (18 or 19).
+
+```tsx
+import maplibregl from 'maplibre-gl';
+import { parseVenue } from '@wayfind-sdk/core';
+import { RouteLayer, useRoute, VenueMapView, WayfindProvider } from '@wayfind-sdk/react';
+
+const venue = parseVenue(geojson);
+
+function Route({ request }) {
+  const state = useRoute(request);
+  return <RouteLayer route={state.status === 'success' ? state.route : null} fit />;
+}
+
+export function App({ request }) {
+  return (
+    <WayfindProvider venue={venue}>
+      <VenueMapView
+        createMap={(container) => new maplibregl.Map({ container, style, center, zoom })}
+        Marker={maplibregl.Marker}
+        style={{ height: 480 }}
+      >
+        <Route request={request} />
+      </VenueMapView>
+    </WayfindProvider>
+  );
+}
+```
+
+`WayfindProvider` takes a `venue` and an optional `router`; any `RoutingProvider`, including an adapter, can be passed as `router`. `useRoute` returns `idle`, `loading`, `success` (with the route and its manoeuvres) or `error`. Full API: [packages/react/README.md](packages/react/README.md).
+
+## Adapters
+
+An adapter is one backend: venue data, routing and optional search behind a single interface.
+
+```ts
+interface WayfindAdapter extends RoutingProvider {
+  readonly id: string;
+  readonly capabilities: AdapterCapabilities; // accessibleRouting, via, avoidConnectorTypes, search, offline
+  loadVenue(options?: { signal?: AbortSignal }): Promise<Venue>;
+  search?(query: string, options?: SearchOptions): Promise<SearchResult[]>;
+}
+```
+
+`route` never rejects; failures arrive as `{ ok: false, reason }`. Load and search failures throw `AdapterError`. To write one, see [docs/adapters.md](docs/adapters.md); `runAdapterConformance` from `@wayfind-sdk/core/testing` checks it.
+
+### GeoJSON adapter (no backend)
+
+```ts
+import { createGeoJsonAdapter } from '@wayfind-sdk/core';
+
+const adapter = createGeoJsonAdapter('/venues/mall.json'); // or a collection, a Venue, a URL, or a loader function
+const venue = await adapter.loadVenue();
+const result = await adapter.route({ origin: 'entrance', destination: 'shop', accessible: true });
+const hits = await adapter.search('books');
+```
+
+It parses with `parseVenue`, caches the venue, and routes with the local router. It works offline unless the source is a URL. Search covers occupants, named spaces, POIs and entrances, ignoring case and accents.
+
+### INDRZ adapter
+
+```ts
+import { createIndrzAdapter } from '@wayfind-sdk/adapter-indrz';
+
+const adapter = createIndrzAdapter({ baseUrl: 'https://maps.example.org', token: 'read-only-token', buildingId: 1 });
+```
+
+An independent adapter for INDRZ servers: venue (levels, spaces, POIs), routing per floor and search over HTTP. **It is unverified against a live server**: it was written from the public API surface and tested against synthetic fixtures. The assumptions to check are listed in [packages/adapter-indrz/README.md](packages/adapter-indrz/README.md).
 
 ## Packages
 
