@@ -130,3 +130,32 @@ With `cartography: true` and `labels: true`, unit names are drawn as map symbols
 Symbol labels need a font: put `labelFontFaces(url)` in the style as `"font-faces"`, with `url` pointing at the packaged `fonts/wayfind-sans.woff2`. Import `@wayfind-sdk/maplibre/markers.css` for marker styles. React users get `<Marker>`.
 
 Provenance: the icon paths in `src/icons/paths.ts` are original drawings made for this project (no third-party artwork). The font is Inter, latin 600 subset, under the SIL Open Font License 1.1 (`fonts/LICENSE-FONT.txt`).
+
+## Multi-floor: ghosting, connectors, transition, stacked view
+
+Import from `@wayfind-sdk/maplibre/floors`. It is a separate entry so the main bundle stays within its budget.
+
+```ts
+import { createFloorController } from '@wayfind-sdk/maplibre/floors';
+
+const controller = attachVenue(map, venue, { Marker: maplibregl.Marker, cartography: true });
+const route = createRouteController(controller);
+const floors = createFloorController(controller, { floorMode: 'single' });
+floors.attachRoute(route); // floor-change markers, and the ribbon in the stacked view
+
+await floors.setFloor('level-l2'); // 280 ms: opacity cross-fade and a small slide
+await floors.setFloorMode('stacked');
+floors.on('floorchange', ({ floorId, previous }) => {});
+```
+
+Create it after `attachVenue` and destroy it before the controller. From then on `controller.setLevel(id)` is the same as `floors.setFloor(id)`, so existing level pickers animate.
+
+- **Per-level layer groups.** Every level gets its own copy of the cartography layers, ids like `wf-unit-wall~level-l1`, with a fixed filter. A switch changes only layer-level opacity (`fill-layer-opacity`, `line-layer-opacity`, `fill-extrusion-opacity`) and translate, which MapLibre applies without re-laying out the source. The single-level layers stay in the style, hidden, as ordering anchors, and `controller.useLevelLayers` points pointer hits and marker occlusion at the active level's copies.
+- **Direction.** Going up, the incoming level rises into place and the outgoing one drifts down as it fades; going down is the mirror. Under reduced motion the switch is an opacity fade of at most `duration.reducedFade` (150 ms) and nothing slides. Motion follows `motion: 'auto' | 'full' | 'reduced'`, like the camera.
+- **Ghosting.** The level below is drawn as a flat, faint fill (`color.ghost`, `opacity.ghostBelow`) under the active level, so it shows through the active level's voids. `ghostAbove: true` outlines the level above. Ghost layers carry no labels and are never in the hit list. Turn the ghost off with `ghostFloors: false`.
+- **Connectors.** An elevator is a shaft prism, stairs are solid steps, an escalator is a run of thin floating slabs, so the three read apart without colour; each has its icon from the amenity family. In the stacked view a connector reaches up to the next level's floor, so a pair on adjacent floors forms one column or one continuous run.
+- **Stacked view.** `setFloorMode('stacked')` lifts level `i` by `i x elevation.floorSpacing` metres, draws floors as slabs, dims inactive levels to `opacity.stackedInactive`, raises the active level's labels to its floor and sets the camera centre elevation (`setCenterElevation`, `setCenterClampedToGround(false)`). Flat fills (corridors, contact shadows) cannot be raised, so the stacked view hides them and shows the slab colour instead. HTML markers have no altitude in MapLibre: pass `altitude: floors.getAltitude(levelId)` to `addMarker`. Changing mode rebuilds the heights once, so it re-lays out the source one time; switching floors never does.
+- **Route.** MapLibre cannot raise a line, so in the stacked view the route layers are hidden and the route is drawn as thin extruded ribbons (walked and remaining in their own colours, a column and a bridge where it changes level). The ribbon follows the route's progress when it settles, not on every animation frame. Floor-change markers sit at each connector on the route, name the mode and the level it leads to, and call `setFloor` when activated.
+- **State.** Selection and hover are feature state on shared sources, the route is filtered by the controller's level, and camera padding is untouched, so all three survive a floor or mode change.
+
+`@wayfind-sdk/react` has `<FloorPicker levels value onChange />`, an unstyled group of toggle buttons with arrow-key movement.

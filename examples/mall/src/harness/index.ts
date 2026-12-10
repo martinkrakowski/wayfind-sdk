@@ -4,6 +4,8 @@ import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core
 import type { Route, Venue } from '@wayfind-sdk/core';
 import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
 import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRouteController, destinationMarker, labelFontFaces, stepMarker } from '@wayfind-sdk/maplibre';
+import { createFloorController } from '@wayfind-sdk/maplibre/floors';
+import type { FloorController } from '@wayfind-sdk/maplibre/floors';
 import type { CameraDirector, RouteController } from '@wayfind-sdk/maplibre';
 import type { MarkerConstructor, MarkerHandle, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
 import fontUrl from '../../../../packages/maplibre/fonts/wayfind-sans.woff2?url';
@@ -23,6 +25,8 @@ export interface HarnessApi {
   camera: CameraDirector;
   /** The route renderer of the current controller. Reduced motion is forced so every change is immediate. */
   route: RouteController;
+  /** The multi-floor view, in scenes that ask for it (`floors`); null otherwise. */
+  floors: FloorController | null;
   /** The route the current scene draws, or null. */
   currentRoute: Route | null;
   venue: Venue;
@@ -96,11 +100,19 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
   let venue = VENUES.greenfield();
   let venueKind: Scene['venue'] = 'greenfield';
   let labelsOn = false;
+  let floorsMode: 'single' | 'stacked' | undefined;
   let theme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
   const attach = (): VenueMapController =>
     attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false, labels: labelsOn });
   let controller = attach();
   let route = createRouteController(controller, { reducedMotion: true });
+  let floors: FloorController | null = null;
+  const attachFloors = (): FloorController | null => {
+    if (!floorsMode) return null;
+    const created = createFloorController(controller, { floorMode: floorsMode, motion: (params.get('motion') as 'auto' | 'full' | 'reduced' | null) ?? 'reduced' });
+    created.attachRoute(route);
+    return created;
+  };
   let sceneMarkers: MarkerHandle[] = [];
 
   const placeSceneMarkers = (scene: Scene): void => {
@@ -140,22 +152,27 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     async applyScene(id) {
       const scene = findScene(id);
       const wantLabels = scene.labels === true;
-      if (scene.venue !== venueKind || wantLabels !== labelsOn) {
+      const wantFloors = scene.floors?.mode;
+      if (scene.venue !== venueKind || wantLabels !== labelsOn || wantFloors !== floorsMode) {
+        floors?.destroy();
         route.destroy();
         controller.destroy();
         venue = VENUES[scene.venue]();
         venueKind = scene.venue;
         labelsOn = wantLabels;
+        floorsMode = wantFloors;
         controller = attach();
         camera.destroy();
         camera = attachCamera(controller, { map });
         route = createRouteController(controller, { reducedMotion: true });
+        floors = attachFloors();
         api.controller = controller;
+        api.floors = floors;
         api.camera = camera;
         api.route = route;
         api.venue = venue;
       }
-      if (scene.levelId !== undefined) controller.setLevel(scene.levelId);
+      if (scene.levelId !== undefined) await (floors ? floors.setFloor(scene.levelId, { animate: false }) : Promise.resolve(controller.setLevel(scene.levelId)));
       showSceneRoute(scene);
       placeSceneMarkers(scene);
       const { centre, zoom, bearing, pitch } = scene.camera;
@@ -175,6 +192,7 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     controller,
     camera,
     route,
+    floors,
     currentRoute: null,
     venue,
     async routeBetween(from, to) {

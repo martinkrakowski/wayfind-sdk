@@ -35,6 +35,10 @@ export interface WayfindTheme {
     roofCap: number;
     connectorHeight: number;
     floorSpacing: number;
+    /** Thickness of a floor slab and of a tread slab, in metres. */
+    slabM: number;
+    /** Side of an elevator shaft and width of a stair or escalator run, in metres. */
+    connectorWidthM: number;
   };
   light: {
     anchor: 'viewport' | 'map';
@@ -57,6 +61,8 @@ export interface WayfindTheme {
     widthStops: ReadonlyArray<readonly [zoom: number, px: number]>;
     casingPx: number;
     cornerRadiusM: number;
+    /** Width of the stacked-view route ribbon, in metres. */
+    ribbonWidthM: number;
     chevronSpacingPx: number;
     sheen: boolean;
   };

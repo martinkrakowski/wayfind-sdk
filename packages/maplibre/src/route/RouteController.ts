@@ -85,6 +85,7 @@ export class RouteController {
   private sheenHandle: number | undefined;
   private lastSheen = 0;
   private destroyed = false;
+  private readonly changeListeners = new Set<() => void>();
 
   constructor(
     private readonly controller: VenueMapController,
@@ -122,6 +123,7 @@ export class RouteController {
     this.replayPaints(['sheen', 'chevrons']);
     this.animateNavHeight(this.theme.elevation.navUnitHeight);
     this.startSheen();
+    this.emitChange();
   }
 
   /** Move the walked/remaining boundary to a fraction of the whole route. */
@@ -177,12 +179,25 @@ export class RouteController {
     this.replayPaints(['casing', 'solid', 'line', 'sheen']);
     this.applyFilters();
     this.animateNavHeight(this.theme.elevation.unitHeight);
+    this.emitChange();
+  }
+
+  /** The routes on show, in order; empty when none. */
+  getRoutes(): readonly Route[] {
+    return this.routes;
+  }
+
+  /** Call `listener` after a route is shown or cleared and when progress settles. Returns the unsubscribe function. */
+  onChange(listener: () => void): () => void {
+    this.changeListeners.add(listener);
+    return () => this.changeListeners.delete(listener);
   }
 
   destroy(): void {
     if (this.destroyed) return;
     this.stopMotion();
     this.destroyed = true;
+    this.changeListeners.clear();
     for (const off of this.unsubscribe) off();
     this.unsubscribe.length = 0;
     applyUnitHeightCap(this.map, this.theme, this.theme.elevation.unitHeight);
@@ -260,7 +275,14 @@ export class RouteController {
     if (moved || settled) this.applyFilters();
     if (moved || settled) this.replayPaints(['casing', 'solid']);
     this.map.setPaintProperty(ROUTE_LAYER_IDS.line, 'line-gradient', routePaint(this.theme, this.look).line['line-gradient']);
-    if (settled) this.setSource(ROUTE_SOURCE_IDS.remaining, this.remainingFeatures());
+    if (settled) {
+      this.setSource(ROUTE_SOURCE_IDS.remaining, this.remainingFeatures());
+      this.emitChange();
+    }
+  }
+
+  private emitChange(): void {
+    for (const listener of Array.from(this.changeListeners)) listener();
   }
 
   private applyFilters(): void {

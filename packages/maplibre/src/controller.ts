@@ -17,6 +17,7 @@ import type { Presentation } from './presentation.js';
 import type {
   AttachVenueOptions,
   HereOptions,
+  LevelLayers,
   MapLike,
   MarkerHandle,
   MarkerLike,
@@ -69,6 +70,9 @@ class Controller implements VenueMapController {
   private labelMarkers: PlacedMarker[] = [];
   private readonly spaceStates = new Map<FeatureId, SpaceState>();
   private hovered: FeatureId | undefined;
+  private hitLayers: readonly string[];
+  private readonly occluders: string[];
+  private levelLayersAdopted = false;
   private readonly listeners: Array<[string, (event: any) => void]> = [];
 
   constructor(
@@ -80,13 +84,15 @@ class Controller implements VenueMapController {
     this.theme = this.wayfindTheme ? venueThemeOf(this.wayfindTheme) : resolveTheme(options.theme);
     this.presentation = this.wayfindTheme ? cartographyPresentation(() => this.wayfindTheme ?? this.fail()) : flatPresentation(this.theme);
     this.level = this.resolveInitialLevel();
+    this.hitLayers = this.presentation.hitLayers;
+    this.occluders = this.wayfindTheme ? [...OCCLUDING_LAYERS] : [];
     this.addSourcesAndLayers();
     this.markers = new MarkerManager({
       map,
       Marker: options.Marker,
       venue,
       getLevel: () => this.level,
-      occluders: this.wayfindTheme ? OCCLUDING_LAYERS : [],
+      occluders: this.occluders,
       roofHeightAt: (at) => this.roofHeightAt(at),
       onAlwaysChange: (points) => this.labels?.setBlockers(points),
     });
@@ -128,12 +134,21 @@ class Controller implements VenueMapController {
     if (levelId === this.level) return;
     const previous = this.level;
     this.level = levelId;
-    for (const layer of this.presentation.layers(levelId)) if (layer.filter !== undefined) this.map.setFilter(layer.id, layer.filter);
+    if (!this.levelLayersAdopted) for (const layer of this.presentation.layers(levelId)) if (layer.filter !== undefined) this.map.setFilter(layer.id, layer.filter);
     this.clearHover();
     this.labels?.setLevel(levelId);
     this.rebuildLabels();
     this.markers.refresh();
     for (const handler of this.handlers.levelchange.slice()) handler({ levelId, previous });
+  }
+
+  useLevelLayers(layers: LevelLayers): void {
+    if (!this.levelLayersAdopted) {
+      this.levelLayersAdopted = true;
+      for (const id of this.presentation.layerIds) if (this.map.getLayer(id)) this.map.setLayoutProperty(id, 'visibility', 'none');
+    }
+    this.hitLayers = layers.hit;
+    this.occluders.splice(0, this.occluders.length, ...layers.occluders);
   }
 
   setSpaceState(spaceId: FeatureId, state: SpaceState | null): void {
@@ -313,7 +328,7 @@ class Controller implements VenueMapController {
   // ---- pointer events ----
 
   private spacesAt(event: { point?: unknown }): Space[] {
-    const features = this.map.queryRenderedFeatures(event.point, { layers: [...this.presentation.hitLayers] });
+    const features = this.map.queryRenderedFeatures(event.point, { layers: [...this.hitLayers] });
     const spaces: Space[] = [];
     for (const feature of features) {
       const id = feature.properties?.id;

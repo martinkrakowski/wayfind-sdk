@@ -25,6 +25,8 @@ export interface MotionTokens {
     walking: { pitch: number; zoom: number };
     unit: { maxZoom: number };
   };
+  /** How far an incoming floor slides in from, in CSS px; 0 under reduced motion. */
+  floorSlidePx: number;
   maxBearingRateDegPerSec: number;
   /** 0..1 blend of a step's bearing toward the outgoing heading. */
   anticipation: number;
@@ -34,8 +36,9 @@ export interface MotionTokens {
 
 export const defaultMotionTokens: MotionTokens = {
   easing: { standard: [0.4, 0, 0.2, 1], emphasized: [0.3, 0, 0.3, 1] },
-  duration: { zoomStep: 250, focus: 900, step: 700, overview: 600, walking: 900, floor: 350, progress: 400, reducedFade: 150, min: 250, max: 1200 },
+  duration: { zoomStep: 250, focus: 900, step: 700, overview: 600, walking: 900, floor: 280, progress: 400, reducedFade: 150, min: 250, max: 1200 },
   camera: { overview: { pitch: 45 }, step: { pitch: 40, maxZoom: 20.5 }, walking: { pitch: 68, zoom: 21.5 }, unit: { maxZoom: 19.5 } },
+  floorSlidePx: 12,
   maxBearingRateDegPerSec: 120,
   anticipation: 0.35,
   paddingDebounceMs: 120,

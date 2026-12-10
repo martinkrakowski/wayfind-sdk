@@ -14,3 +14,5 @@
 .wf-entrance{padding:2px 8px;border-radius:12px;background:var(--wf-entrance)}
 .wf-destination,.wf-pin{width:26px;height:26px}
 .wf-pin{display:block;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--wf-destination)}
+.wf-floor-change{box-sizing:border-box;display:inline-flex;gap:4px;align-items:center;padding:3px 9px;border:2px solid var(--wf-here-ring);border-radius:13px;background:var(--wf-step);color:var(--wf-step-text);font:600 12px/18px var(--wf-font);white-space:nowrap}
+.wf-floor-change:focus-visible{outline:3px solid var(--wf-entrance);outline-offset:2px}

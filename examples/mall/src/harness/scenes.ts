@@ -29,6 +29,8 @@ export interface Scene {
   camera: SceneCamera;
   frame?: SceneFrame;
   route?: SceneRoute;
+  /** Draw the multi-floor view (ghost level below, connectors) in this mode instead of the single-level layers. */
+  floors?: { mode: 'single' | 'stacked' };
   /** Also captured at 390x844, device pixel ratio 2. */
   phone?: boolean;
   /** Draw symbol labels and amenity icons. Off by default so the cartography goldens stay label-free. */
@@ -130,8 +132,26 @@ export const SCENES: readonly Scene[] = [
   }),
 ];
 
+/** Multi-floor scenes (P5). They use the per-level layer groups, so they never share a golden with the single-level scenes above. */
+const STACKED_ROUTE: SceneRoute = { origin: 'sp-p1-a', destination: 'sp-cobalt-dental' };
+export const FLOOR_SCENES: readonly Scene[] = [
+  { id: 'G18', venue: 'greenfield', levelId: 'level-l2', floors: { mode: 'single' }, camera: { centre: ATRIUM_SPOT, zoom: 18.6, bearing: 20, pitch: 40 }, covers: ['F3'] },
+  { id: 'G19', venue: 'greenfield', levelId: 'level-l1', floors: { mode: 'single' }, camera: { centre: [84, 45], zoom: 20.2, bearing: 20, pitch: 55 }, covers: ['F4'] },
+  {
+    id: 'G20',
+    venue: 'greenfield',
+    levelId: 'level-l1',
+    floors: { mode: 'stacked' },
+    camera: { centre: ATRIUM_SPOT, zoom: 18, bearing: 30, pitch: 55 },
+    route: { ...STACKED_ROUTE, progress: 0.3 },
+    phone: true,
+    covers: ['F5', 'R7'],
+  },
+];
+
 export function findScene(id: string): Scene {
-  const scene = SCENES.find((s) => s.id === id);
-  if (!scene) throw new Error(`Unknown scene "${id}". Known: ${SCENES.map((s) => s.id).join(', ')}`);
+  const all = [...SCENES, ...FLOOR_SCENES];
+  const scene = all.find((s) => s.id === id);
+  if (!scene) throw new Error(`Unknown scene "${id}". Known: ${all.map((s) => s.id).join(', ')}`);
   return scene;
 }
