@@ -224,7 +224,11 @@ function emitLevelChange(
   );
 }
 
-/** Turns a routed leg into depart, turn, level-change and arrive manoeuvres. */
+/**
+ * Turns a routed leg into depart, turn, level-change and arrive manoeuvres.
+ * Set `options.continuation` for a leg that follows another (a later leg of a via route):
+ * it then has no depart manoeuvre, since the walker is already underway.
+ */
 export function buildManeuvers(leg: RouteLeg, venue: Venue, options: ManeuverOptions = {}): Maneuver[] {
   const settings: Settings = {
     minTurnDeg: options.minTurnDeg ?? 20,
@@ -238,16 +242,18 @@ export function buildManeuvers(leg: RouteLeg, venue: Venue, options: ManeuverOpt
   if (firstSegment === undefined || lastSegment === undefined) return [];
   const emitter = makeEmitter();
   const start = firstSegment.coordinates[0] as LngLat;
-  emitter.push(
-    (distanceBeforeM, offsetM) => ({
-      type: 'depart',
-      at: { position: start, levelId: firstSegment.levelId },
-      distanceBeforeM,
-      offsetM,
-      ...withBearings(undefined, startBearing(firstSegment.coordinates)),
-    }),
-    0,
-  );
+  if (options.continuation !== true) {
+    emitter.push(
+      (distanceBeforeM, offsetM) => ({
+        type: 'depart',
+        at: { position: start, levelId: firstSegment.levelId },
+        distanceBeforeM,
+        offsetM,
+        ...withBearings(undefined, startBearing(firstSegment.coordinates)),
+      }),
+      0,
+    );
+  }
   let baseM = 0;
   segments.forEach((segment, index) => {
     emitTurns(segment, baseM, venue, settings, emitter);

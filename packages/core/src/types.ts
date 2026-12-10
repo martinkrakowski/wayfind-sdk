@@ -127,7 +127,7 @@ export type Maneuver =
   | (ManeuverBase & { readonly type: 'turn'; readonly direction: TurnDirection; readonly angleDeg: number; readonly landmark?: LandmarkRef })
   | (ManeuverBase & { readonly type: 'level-change'; readonly connectorId: FeatureId; readonly connectorType: ConnectorType; readonly fromLevelId: LevelId; readonly toLevelId: LevelId; readonly direction: 'up' | 'down' })
   | (ManeuverBase & { readonly type: 'arrive' });
-export interface ManeuverOptions { minTurnDeg?: number; minLegM?: number; landmarkRadiusM?: number; excludeLandmarks?: readonly FeatureId[] }
+export interface ManeuverOptions { minTurnDeg?: number; minLegM?: number; landmarkRadiusM?: number; excludeLandmarks?: readonly FeatureId[]; continuation?: boolean }
 
 // ---- Points of interest (added for backends that expose them) ----
 export interface PoiProps { kind: 'poi'; id: FeatureId; levelId: LevelId; name: LocalizedString; categories: readonly string[]; spaceId?: FeatureId; ext?: Ext }

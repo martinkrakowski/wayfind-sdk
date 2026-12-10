@@ -86,6 +86,15 @@ describe('maneuvers', () => {
     expect(second.type === 'turn' && second.landmark?.name).toBe('Gull & Anchor Outfitters');
   });
 
+  it('only the first leg of a via route starts with a departure', () => {
+    const first = buildManeuvers(westToBooks, venue);
+    const second = buildManeuvers(westToBooks, venue, { continuation: true });
+    expect(first[0]?.type).toBe('depart');
+    expect(types(second)).toEqual(['turn', 'arrive']);
+    expect(second[0]?.distanceBeforeM).toBe(0);
+    expect(second[1]?.offsetM).toBeCloseTo(first[2]!.offsetM, 6);
+  });
+
   it('level change carries connector type, levels and direction up', () => {
     const hop = { connectorId: 'conn-stairs', type: 'stairs' as const, toLevelId: 'level-2', durationS: 20 };
     const l = leg([

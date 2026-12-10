@@ -31,10 +31,10 @@ describe('useRoute', () => {
     if (result.current.status !== 'success') throw new Error('expected success');
     expect(result.current.route.legs).toHaveLength(2);
     expect(result.current.maneuvers).toHaveLength(2);
-    for (const leg of result.current.maneuvers) {
-      expect(leg[0]?.type).toBe('depart');
+    result.current.maneuvers.forEach((leg, index) => {
+      expect(leg[0]?.type === 'depart').toBe(index === 0);
       expect(leg.at(-1)?.type).toBe('arrive');
-    }
+    });
   });
 
   it('failed route surfaces reason no-accessible-route', async () => {
