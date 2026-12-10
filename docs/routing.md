@@ -53,10 +53,10 @@ A bad stop fails with `endpoint: 'via:0'` (its position in the list). Other labe
 
 ## `rank`
 
-`router.rank(origin, candidates, options?)` orders the reachable candidates by travel time, then by id, and drops unknown or unreachable ones. Use it for "nearest restroom". `options` takes `accessible` and `avoidConnectorTypes`.
+`router.rank(origin, candidates, options?)` orders the reachable candidates by travel time, then by id, and drops unknown or unreachable ones. Use it for "nearest restroom". `options` takes `accessible` and `avoidConnectorTypes`. `transferS` is the seconds spent on connectors along the chosen path, so walking time at your own pace is `distanceM / yourSpeedMps` and the total becomes `distanceM / yourSpeedMps + transferS`. `levelChanges` counts connector hops; one elevator spanning several levels counts once.
 
 ```ts
-router.rank('op-west-entrance', ['l1-n5', 'l2-n4']); // [{ target, distanceM, durationS }, ...]
+router.rank('op-west-entrance', ['l1-n5', 'l2-n4']); // [{ target, distanceM, durationS, transferS, levelChanges }, ...]
 ```
 
 ## Instructions

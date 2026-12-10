@@ -103,7 +103,15 @@ export type RouteResult =
   | { ok: false; reason: RouteFailureReason; message: string; endpoint?: string };
 /** Implemented by the local router and by any future remote adapter. */
 export interface RoutingProvider { route(request: RouteRequest, options?: { signal?: AbortSignal }): Promise<RouteResult> }
-export interface RankedTarget { readonly target: FeatureId; readonly distanceM: number; readonly durationS: number }
+export interface RankedTarget {
+  readonly target: FeatureId;
+  readonly distanceM: number;
+  readonly durationS: number;
+  /** Seconds spent on connectors. */
+  readonly transferS: number;
+  /** Connector hops; a connector spanning several levels counts once. */
+  readonly levelChanges: number;
+}
 export interface LocalRouter extends RoutingProvider {
   routeSync(request: RouteRequest): RouteResult;
   /** Reachable candidates sorted by durationS ascending, then target id. */
