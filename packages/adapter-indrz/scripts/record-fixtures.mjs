@@ -62,7 +62,7 @@ const [poiA = 1, poiB = 2] = integers(queries.poiIds, 'poiIds');
 
 const [startXyz = [0, 0, 0], endXyz = [0, 0, 0]] = queries.xyz ?? [];
 const point = (xyz) => `${Number(xyz[0]).toFixed(2)},${Number(xyz[1]).toFixed(2)},${requireInteger(xyz[2], 'xyz floor')}`;
-const paged = ['space.json', 'poi.json'];
+const paged = new Set(['space.json', 'poi.json']);
 
 const requests = {
   'buildings.json': 'buildings/',
@@ -101,7 +101,7 @@ const lines = await Promise.all(
       // Keep the raw text; the keys column says it was not JSON.
     }
     await writeFile(join(outDir, file), text);
-    const extra = paged.includes(file) ? await followPages(file, text) : [];
+    const extra = paged.has(file) ? await followPages(file, text) : [];
     return [`${response.status} ${path} -> ${file}: ${keys}`, ...extra];
   }),
 );
@@ -113,7 +113,7 @@ async function followPages(file, firstText) {
   let body = JSON.parse(firstText);
   for (let page = 2; typeof body.next === 'string' && body.next !== '' && page <= 50; page += 1) {
     const next = new URL(body.next, apiRoot);
-    const response = await fetch(new URL(`${next.pathname}${next.search}`, apiRoot.origin), { headers });
+    const response = await fetch(new URL(`${next.pathname}${next.search}`, apiRoot.origin), { headers }); // NOSONAR: sequential by design, each next link comes from the previous page
     const text = await response.text();
     const name = file.replace('.json', `-page-${page}.json`);
     await writeFile(join(outDir, name), text);

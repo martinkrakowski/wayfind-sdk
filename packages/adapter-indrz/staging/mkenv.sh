@@ -2,7 +2,7 @@
 # Generates the staging .env with random secrets (chmod 600). Runs on solstice; prints nothing secret.
 set -euo pipefail
 cd /mnt/pool/cloud-services/projects/indrz-staging
-[ -e .env ] && { echo ".env exists; leaving it"; exit 0; }
+[[ -e .env ]] && { echo ".env exists; leaving it"; exit 0; }
 umask 077
 gen() { openssl rand -hex 24; }
 {

@@ -392,9 +392,13 @@ function categoryNames(categories: unknown): Map<string, string> {
 function poiCategories(record: Rec, names: ReadonlyMap<string, string>): string[] {
   const category = record.category;
   const id = idText(category);
-  const name = isRecord(category)
-    ? firstText(category, CATEGORY_NAME_KEYS)
-    : ((id === undefined ? textOf(category) : names.get(id)) ?? firstText(record, CATEGORY_NAME_KEYS));
+  let name: string | undefined;
+  if (isRecord(category)) {
+    name = firstText(category, CATEGORY_NAME_KEYS);
+  } else {
+    const named = id === undefined ? textOf(category) : names.get(id);
+    name = named ?? firstText(record, CATEGORY_NAME_KEYS);
+  }
   return name === undefined ? [] : [name];
 }
 

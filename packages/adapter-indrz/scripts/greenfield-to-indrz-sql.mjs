@@ -25,7 +25,7 @@ const venuePath = join(here, '..', '..', 'fixtures', 'src', 'greenfield-commons'
 const outIndex = process.argv.indexOf('--out');
 const outPath = outIndex === -1 ? undefined : process.argv[outIndex + 1];
 
-const KEEP_LEVELS = ['level-l1', 'level-l2'];
+const KEEP_LEVELS = new Set(['level-l1', 'level-l2']);
 const NETWORK_TYPE = { stairs: 1, elevator: 2, ramp: 3, escalator: 5 };
 const DEFAULT_CONNECTOR_SECONDS = 20;
 
@@ -69,7 +69,7 @@ function centre(rings) {
 }
 
 // ---- levels, floors ----
-const levels = of('level').filter((f) => KEEP_LEVELS.includes(f.properties.id))
+const levels = of('level').filter((f) => KEEP_LEVELS.has(f.properties.id))
   .sort((p, q) => p.properties.ordinal - q.properties.ordinal);
 const floorIdOf = new Map(levels.map((f, i) => [f.properties.id, i + 1]));
 const floorNumOf = new Map(levels.map((f) => [f.properties.id, f.properties.ordinal]));
