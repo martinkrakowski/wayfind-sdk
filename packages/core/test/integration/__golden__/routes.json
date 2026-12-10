@@ -1,0 +1,125 @@
+{
+  "west entrance to Tidewater Books": {
+    "ok": true,
+    "distanceM": 55,
+    "durationS": 45.8,
+    "levelIds": [
+      "level-1"
+    ],
+    "connectorIds": [],
+    "steps": [
+      "Start walking",
+      "Turn left at Northlight Optics",
+      "Arrive at Tidewater Books"
+    ]
+  },
+  "west entrance to Kelp & Co. Home": {
+    "ok": true,
+    "distanceM": 75,
+    "durationS": 77.5,
+    "levelIds": [
+      "level-1",
+      "level-2"
+    ],
+    "connectorIds": [
+      "conn-escalator-up"
+    ],
+    "steps": [
+      "Start walking",
+      "Take the escalator up to Level 2",
+      "Turn left at Starboard Cinema",
+      "Arrive at Kelp & Co. Home"
+    ]
+  },
+  "west entrance to Kelp & Co. Home, accessible": {
+    "ok": true,
+    "distanceM": 103,
+    "durationS": 115.8,
+    "levelIds": [
+      "level-1",
+      "level-2"
+    ],
+    "connectorIds": [
+      "conn-elevator"
+    ],
+    "steps": [
+      "Start walking",
+      "Take the elevator to Level 2",
+      "Turn right at Starboard Cinema",
+      "Arrive at Kelp & Co. Home"
+    ]
+  },
+  "Kelp & Co. Home to west entrance": {
+    "ok": true,
+    "distanceM": 75,
+    "durationS": 77.5,
+    "levelIds": [
+      "level-2",
+      "level-1"
+    ],
+    "connectorIds": [
+      "conn-escalator-down"
+    ],
+    "steps": [
+      "Start walking",
+      "Turn right at Starboard Cinema",
+      "Take the escalator down to Level 1",
+      "Arrive at West Parking Entrance"
+    ]
+  },
+  "south entrance to Guest Services": {
+    "ok": true,
+    "distanceM": 45,
+    "durationS": 37.5,
+    "levelIds": [
+      "level-1"
+    ],
+    "connectorIds": [],
+    "steps": [
+      "Start walking",
+      "Turn right at Gull & Anchor Outfitters",
+      "Turn right at Gull & Anchor Outfitters",
+      "Arrive at Guest Services"
+    ]
+  },
+  "east entrance to Starboard Cinema": {
+    "ok": true,
+    "distanceM": 55,
+    "durationS": 75.8,
+    "levelIds": [
+      "level-1",
+      "level-2"
+    ],
+    "connectorIds": [
+      "conn-elevator"
+    ],
+    "steps": [
+      "Start walking",
+      "Take the elevator to Level 2",
+      "Turn left at Kelp & Co. Home",
+      "Arrive at Starboard Cinema"
+    ]
+  },
+  "west entrance via Copper Kettle Café to Tidewater Books": {
+    "ok": true,
+    "distanceM": 65,
+    "durationS": 54.2,
+    "levelIds": [
+      "level-1"
+    ],
+    "connectorIds": [],
+    "steps": [
+      "Start walking",
+      "Turn left at Saltline Grocer",
+      "Arrive at Copper Kettle Café",
+      "Start walking",
+      "Turn left at Saltline Grocer",
+      "Turn left at Northlight Optics",
+      "Arrive at Tidewater Books"
+    ]
+  },
+  "west entrance to Pixel Arcade, accessible": {
+    "ok": false,
+    "reason": "no-accessible-route"
+  }
+}
