@@ -267,7 +267,7 @@ class Controller implements VenueMapController {
   }
 
   private needInteraction(): Interaction {
-    if (!this.interaction) throw new Error('Selection and focus need the interaction option (createInteraction from @wayfind-sdk/maplibre/interaction)');
+    if (!this.interaction) throw new Error('Needs the interaction option (createInteraction)');
     return this.interaction;
   }
 
