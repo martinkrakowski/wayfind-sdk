@@ -41,6 +41,7 @@ async function main() {
   try {
     writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'wayfind-smoke', private: true, type: 'module' }));
     const tarballs = manifest.packages.map((pkg) => join(ARTIFACTS_DIR, pkg.file));
+    // NOSONAR: dev/CI-only script; npm is resolved from the developer's or CI runner's own PATH by design.
     const install = spawnSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...tarballs], {
       cwd: dir,
       encoding: 'utf8',
@@ -55,8 +56,9 @@ async function main() {
   }
 }
 
+const entry = process.argv.includes('--consumer') ? consume : main;
 try {
-  await (process.argv.includes('--consumer') ? consume() : main());
+  await entry();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exitCode = 1;
