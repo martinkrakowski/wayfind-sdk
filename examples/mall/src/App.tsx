@@ -3,15 +3,16 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { formatDistance, formatDuration, parseVenue } from '@wayfind-sdk/core';
 import type { LevelId, Maneuver, Venue } from '@wayfind-sdk/core';
-import { harbourMall } from '@wayfind-sdk/fixtures';
-import { BLANK_STYLE, fitRoute, focusManeuver } from '@wayfind-sdk/maplibre';
-import type { MarkerConstructor, VenueClickEvent, VenueMapController } from '@wayfind-sdk/maplibre';
+import { greenfieldCommons, harbourMall } from '@wayfind-sdk/fixtures';
+import { BLANK_STYLE, cartographyMapOptions, fitRoute, focusManeuver } from '@wayfind-sdk/maplibre';
+import type { MarkerConstructor, ThemeInput, VenueClickEvent, VenueMapController, WayfindTheme } from '@wayfind-sdk/maplibre';
 import { RouteLayer, VenueMapView, WayfindProvider, useRoute, useVenue, useVenueMap } from '@wayfind-sdk/react';
 import type { CreatedMap } from '@wayfind-sdk/react';
 import { describeSteps, failureMessage, listDestinations, listEntrances, progressForStep } from './app-state.js';
 import type { Destination } from './app-state.js';
 
-const venue: Venue = parseVenue(harbourMall);
+// `?venue=greenfield` shows the three-level showcase venue; the default is the small Harbour Mall.
+const venue: Venue = parseVenue(new URLSearchParams(globalThis.location.search).get('venue') === 'greenfield' ? greenfieldCommons : harbourMall);
 
 // Bundle the worker as a same-origin file, so nothing is fetched from a CDN.
 maplibregl.setWorkerUrl(workerUrl);
@@ -23,11 +24,28 @@ function createMap(container: HTMLElement): CreatedMap {
     style: BLANK_STYLE as maplibregl.StyleSpecification,
     bounds: [[west, south], [east, north]],
     fitBoundsOptions: { padding: 40 },
+    pitch: 45,
+    ...cartographyMapOptions(),
     attributionControl: false,
     // No tiles, glyphs or sprites are requested; labels are DOM markers.
     fadeDuration: 0,
   });
 }
+
+/** Label colours follow the active theme, through CSS variables read by `.wayfind-label`. */
+function applyLabelColors(theme: WayfindTheme | null): void {
+  if (!theme) return;
+  const root = document.documentElement.style;
+  root.setProperty('--wf-label-text', theme.color.label.text);
+  root.setProperty('--wf-label-halo', theme.color.label.halo);
+}
+
+const THEME_CHOICES: ReadonlyArray<{ value: ThemeInput; label: string }> = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'high-contrast', label: 'High contrast' },
+];
 
 function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -112,6 +130,13 @@ function Demo(): React.JSX.Element {
   const [levelId, setLevelId] = useState<LevelId>(venue.defaultLevelId);
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [controller, setController] = useState<VenueMapController | null>(null);
+  const [themeName, setThemeName] = useState<ThemeInput>('auto');
+
+  useEffect(() => {
+    if (!controller) return undefined;
+    applyLabelColors(controller.getTheme());
+    return controller.on('themechange', ({ theme }) => applyLabelColors(theme));
+  }, [controller]);
 
   const request = useMemo(
     () => (entranceId && destinationId ? { origin: entranceId, destination: destinationId, accessible } : null),
@@ -185,6 +210,14 @@ function Demo(): React.JSX.Element {
           <input type="checkbox" role="switch" checked={accessible} onChange={(e) => setAccessible(e.target.checked)} />
           <span>Step-free route</span>
         </label>
+        <label className="field">
+          <span>Map theme</span>
+          <select value={String(themeName)} onChange={(e) => setThemeName(e.target.value as ThemeInput)}>
+            {THEME_CHOICES.map((choice) => (
+              <option key={String(choice.value)} value={String(choice.value)}>{choice.label}</option>
+            ))}
+          </select>
+        </label>
         <div className="levels" role="group" aria-label="Level">
           {venue.levels.map((level) => (
             <button key={level.id} type="button" aria-pressed={level.id === levelId} onClick={() => setLevelId(level.id)}>
@@ -214,6 +247,8 @@ function Demo(): React.JSX.Element {
           levelId={levelId}
           onLevelChange={setLevelId}
           labels
+          cartography
+          wayfindTheme={themeName}
           onClick={onMapClick}
           onReady={setController}
         >

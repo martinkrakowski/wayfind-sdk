@@ -71,6 +71,16 @@ export class FakeMap implements MapLike {
     this.record('queryRenderedFeatures', [point, options]);
     return this.rendered;
   }
+  setPaintProperty(layerId: string, name: string, value: unknown): unknown {
+    this.record('setPaintProperty', [layerId, name, value]);
+    const layer = this.layers.get(layerId);
+    if (layer) layer.paint = { ...layer.paint, [name]: value };
+    return this;
+  }
+  setLight(light: Record<string, unknown>): unknown {
+    this.record('setLight', [light]);
+    return this;
+  }
   on(type: string, listener: Listener): unknown {
     this.record('on', [type]);
     const set = this.listeners.get(type) ?? new Set<Listener>();

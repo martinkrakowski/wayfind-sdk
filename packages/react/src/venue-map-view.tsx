@@ -8,6 +8,7 @@ import type {
   VenueClickEvent,
   VenueMapController,
   VenueTheme,
+  ThemeInput,
 } from '@wayfind-sdk/maplibre';
 import type { LevelId } from '@wayfind-sdk/core';
 import { useVenue } from './context.js';
@@ -23,6 +24,10 @@ export interface VenueMapViewProps {
   onLevelChange?: (levelId: LevelId) => void;
   /** Read when the venue is attached; later changes are ignored. */
   theme?: Partial<VenueTheme>;
+  /** Draw 3D cartography. Read when the venue is attached; later changes are ignored. Use `cartographyMapOptions()` when creating the map. */
+  cartography?: NonNullable<AttachVenueOptions['cartography']>;
+  /** The 3D theme. Unlike the other options this may change at any time; it switches without reloading the style. Needs `cartography`. */
+  wayfindTheme?: ThemeInput;
   /** Read when the venue is attached; later changes are ignored. */
   labels?: NonNullable<AttachVenueOptions['labels']>;
   onClick?: (event: VenueClickEvent) => void;
@@ -47,15 +52,16 @@ function useLatest<T>(value: T): { readonly current: T } {
 }
 
 function buildOptions(props: Latest): AttachVenueOptions {
-  const { Marker, levelId, theme, labels } = props;
+  const { Marker, levelId, theme, labels, cartography, wayfindTheme } = props;
   const options: AttachVenueOptions = { Marker };
+  if (cartography) options.cartography = cartography === true && wayfindTheme !== undefined ? { theme: wayfindTheme } : cartography;
   if (levelId !== undefined) options.initialLevelId = levelId;
   if (theme !== undefined) options.theme = theme;
   if (labels !== undefined) options.labels = labels;
   return options;
 }
 
-type Latest = Pick<VenueMapViewProps, 'Marker' | 'levelId' | 'theme' | 'labels'>;
+type Latest = Pick<VenueMapViewProps, 'Marker' | 'levelId' | 'theme' | 'labels' | 'cartography' | 'wayfindTheme'>;
 
 export function VenueMapView(props: Readonly<VenueMapViewProps>): React.JSX.Element {
   const { levelId, className, style, children } = props;
@@ -93,6 +99,11 @@ export function VenueMapView(props: Readonly<VenueMapViewProps>): React.JSX.Elem
   useEffect(() => {
     if (controller && levelId !== undefined && controller.getLevel() !== levelId) controller.setLevel(levelId);
   }, [controller, levelId]);
+
+  const { wayfindTheme } = props;
+  useEffect(() => {
+    if (controller?.getTheme() && wayfindTheme !== undefined) controller.setTheme(wayfindTheme);
+  }, [controller, wayfindTheme]);
 
   useEffect(() => {
     if (!controller) return undefined;

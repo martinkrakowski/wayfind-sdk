@@ -37,6 +37,25 @@ attachVenue(map, venue, {
 
 `setSpaceState(spaceId, { selected, hover, color })` colours single spaces; `null` clears it.
 
+## 3D cartography and themes
+
+Pass `cartography: true` (or `{ theme }`) to draw the venue as lit, extruded blocks instead of flat fills. Create the map with `cartographyMapOptions()` spread into its options, which turns on antialiasing and raises the pitch limit to 75.
+
+```ts
+const map = new maplibregl.Map({ container, style: BLANK_STYLE, ...cartographyMapOptions() });
+const controller = attachVenue(map, venue, { Marker: maplibregl.Marker, cartography: { theme: 'auto' } });
+await controller.ready;           // first idle, the default level is drawn
+controller.setTheme('dark');      // paint properties and the root light; the style is not reloaded
+```
+
+- Themes are `WayfindTheme` objects (`lightTheme`, `darkTheme`, `highContrastTheme`), or the names `light`, `dark`, `high-contrast` and `auto` (follows `prefers-contrast`, then `prefers-color-scheme`). `createTheme(base, overrides)` deep-merges; `themeFromCssVariables(element)` reads `--wf-*` custom properties. No colour, height or duration is read from anywhere but the theme.
+- `validateTheme(theme)` returns the quality-bar violations that can be computed from tokens: label contrast (C6), non-text contrast (C7), the category lightness band, colour difference and colour-vision simulation (C8).
+- Units and restrooms are blocks (3 m and 2.4 m by default); walkways and parking lie flat. Each block is two extrusions: a wall over the full footprint and a roof inset by `rimWidth`, so the exposed wall top is a real outline. Below `lod.rimMinZoom` the roof covers the whole footprint, below `lod.blockMinZoom` blocks are flat footprints.
+- `controller.theme` (the flat colours the route overlay reads) follows the active theme, and the route overlay re-colours on `themechange`. The route still draws above the blocks; P2 moves it into the `route-under` slot.
+- Layer ids start with `wf-`. `layerOrder()` in `style/order.ts` is the one place that decides their order and names the slots later work fills.
+- Labels are still DOM markers in this release, coloured through `--wf-label-text` and `--wf-label-halo`.
+- Roofs are lit, not just coloured: the renderer adds about 7 levels of light to a roof. Each theme carries `light.roofCompensation`, subtracted from every roof channel so the rendered roof lands on its token. See `docs/briefs/polish-3d-spike.md`.
+
 ## Levels
 
 One level is shown at a time. `controller.getLevel()` and `setLevel(levelId)` read and change it; `initialLevelId` sets the first one (default: the venue's default level). `controller.on('levelchange', ({ levelId, previous }) => ...)` fires on a change, and returns a function that unsubscribes. The package ships no level switcher: build one from `venue.levels` (`shortName` is meant for its buttons).

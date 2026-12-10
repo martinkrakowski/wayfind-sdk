@@ -1,6 +1,6 @@
 import type { LevelId, Route } from '@wayfind-sdk/core';
 import { routeToFeatureCollection } from './route-features.js';
-import type { RouteOverlayOptions, VenueMapController } from './types.js';
+import type { MapLike, RouteOverlayOptions, VenueMapController, VenueTheme } from './types.js';
 
 export const ROUTE_SOURCE_ID = 'wayfind-route' as const;
 export const ROUTE_LAYER_IDS = {
@@ -91,6 +91,16 @@ function buildLayers(controller: VenueMapController, filters: Filters): unknown[
   ];
 }
 
+/** Re-colour the route layers after a theme change. Geometry and filters are untouched. */
+function applyRouteTheme(map: MapLike, theme: VenueTheme): void {
+  const set = (layer: string, name: string, value: unknown): void => void map.setPaintProperty(ROUTE_LAYER_IDS[layer as keyof typeof ROUTE_LAYER_IDS], name, value);
+  set('casing', 'line-color', theme.routeCasingColor);
+  set('line', 'line-color', theme.routeColor);
+  set('walked', 'line-color', theme.routeWalkedColor);
+  set('points', 'circle-color', ['match', ['get', 'role'], 'destination', theme.routeColor, theme.routeCasingColor]);
+  set('points', 'circle-stroke-color', theme.routeColor);
+}
+
 /** Draw a route above the venue layers. Layers show only the controller's current level. */
 export function createRouteOverlay(controller: VenueMapController, options: RouteOverlayOptions = {}): RouteOverlay {
   const { map } = controller;
@@ -117,6 +127,8 @@ export function createRouteOverlay(controller: VenueMapController, options: Rout
     }
   });
 
+  const unsubscribeTheme = controller.on('themechange', () => applyRouteTheme(map, controller.theme));
+
   return {
     setRoute(next) {
       if (destroyed) return;
@@ -133,6 +145,7 @@ export function createRouteOverlay(controller: VenueMapController, options: Rout
       if (destroyed) return;
       destroyed = true;
       unsubscribe();
+      unsubscribeTheme();
       for (const id of Object.values(ROUTE_LAYER_IDS)) if (map.getLayer(id)) map.removeLayer(id);
       if (map.getSource(ROUTE_SOURCE_ID)) map.removeSource(ROUTE_SOURCE_ID);
     },
