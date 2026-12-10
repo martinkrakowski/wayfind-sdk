@@ -32,7 +32,9 @@ function stableStringify(value: unknown): string {
 
 function toState(result: RouteResult, venue: Venue, options: ManeuverOptions | undefined): UseRouteState {
   if (!result.ok) return { status: 'error', reason: result.reason, message: result.message };
-  const maneuvers = result.route.legs.map((leg) => buildManeuvers(leg, venue, options));
+  const maneuvers = result.route.legs.map((leg, index) =>
+    buildManeuvers(leg, venue, index === 0 ? options : { ...options, continuation: true }),
+  );
   return { status: 'success', route: result.route, maneuvers };
 }
 

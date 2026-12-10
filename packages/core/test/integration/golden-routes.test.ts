@@ -56,11 +56,11 @@ function summarise(request: RouteRequest, result: RouteResult): unknown {
   if (!result.ok) return { ok: false, reason: result.reason };
   const { route } = result;
   const connectorIds = route.legs.flatMap((leg) => leg.segments.flatMap((s) => (s.exitVia ? [s.exitVia.connectorId] : [])));
-  const steps = route.legs.flatMap((leg) => {
-    const target = request.via?.[route.legs.indexOf(leg)] ?? request.destination;
+  const steps = route.legs.flatMap((leg, legIndex) => {
+    const target = request.via?.[legIndex] ?? request.destination;
     const destinationName = nameOf(target);
     const options = destinationName === undefined ? { venue } : { venue, destinationName };
-    return buildManeuvers(leg, venue).map((m) => formatManeuver(m, options));
+    return buildManeuvers(leg, venue, { continuation: legIndex > 0 }).map((m) => formatManeuver(m, options));
   });
   return {
     ok: true,

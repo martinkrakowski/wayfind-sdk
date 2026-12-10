@@ -18,6 +18,7 @@ export const messagesEn: MessageCatalog = {
     const base = TURN_TEXT[direction];
     return landmark === undefined ? base : `${base} at ${landmark}`;
   },
+  turnThen: ({ direction }) => `Then ${TURN_TEXT[direction].replace(/^Turn /, 'turn ').replace(/^Bear /, 'bear ')}`,
   levelChange: ({ connectorType, direction, levelName }) =>
     connectorType === 'elevator'
       ? `Take the elevator to ${levelName}`
