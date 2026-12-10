@@ -20,7 +20,9 @@
     "check:names": "node scripts/check-forbidden-terms.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:size": "node scripts/check-size.mjs",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:names && npm run check:boundaries && npm run check:size"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:dist && npm run check:names && npm run check:boundaries && npm run check:size",
+    "pack": "node scripts/pack.mjs",
+    "check:dist": "node scripts/smoke-dist.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
