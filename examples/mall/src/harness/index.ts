@@ -3,8 +3,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core';
 import type { Route, Venue } from '@wayfind-sdk/core';
 import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
-import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions } from '@wayfind-sdk/maplibre';
-import type { CameraDirector } from '@wayfind-sdk/maplibre';
+import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRouteController } from '@wayfind-sdk/maplibre';
+import type { CameraDirector, RouteController } from '@wayfind-sdk/maplibre';
 import type { MarkerConstructor, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
 import { findScene, SCENES } from './scenes.js';
 import type { Scene } from './scenes.js';
@@ -20,6 +20,10 @@ export interface HarnessApi {
   controller: VenueMapController;
   /** The camera director for the current controller; replaced when a scene switches venue. */
   camera: CameraDirector;
+  /** The route renderer of the current controller. Reduced motion is forced so every change is immediate. */
+  route: RouteController;
+  /** The route the current scene draws, or null. */
+  currentRoute: Route | null;
   venue: Venue;
   /** A route between two spaces of the current venue, for framing scenes. */
   routeBetween(from: string, to: string): Promise<Route>;
@@ -87,6 +91,21 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
   let venueKind: Scene['venue'] = 'greenfield';
   let theme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
   let controller = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false });
+  let route = createRouteController(controller, { reducedMotion: true });
+
+  const showSceneRoute = (scene: Scene): void => {
+    const wanted = scene.route;
+    if (!wanted) {
+      route.clearRoute();
+      api.currentRoute = null;
+      return;
+    }
+    const { origin, destination, via, stepFree, progress } = wanted;
+    const result = createLocalRouter(venue).routeSync({ origin, destination, accessible: stepFree === true, ...(via ? { via } : {}) });
+    if (!result.ok) throw new Error(`Scene ${scene.id}: ${result.message}`);
+    api.currentRoute = result.route;
+    route.showRoute(result.route, { progress: progress ?? 0 });
+  };
 
   let camera = attachCamera(controller, { map });
 
@@ -98,17 +117,21 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     async applyScene(id) {
       const scene = findScene(id);
       if (scene.venue !== venueKind) {
+        route.destroy();
         controller.destroy();
         venue = VENUES[scene.venue]();
         venueKind = scene.venue;
         controller = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false });
         camera.destroy();
         camera = attachCamera(controller, { map });
+        route = createRouteController(controller, { reducedMotion: true });
         api.controller = controller;
         api.camera = camera;
+        api.route = route;
         api.venue = venue;
       }
       if (scene.levelId !== undefined) controller.setLevel(scene.levelId);
+      showSceneRoute(scene);
       const { centre, zoom, bearing, pitch } = scene.camera;
       map.jumpTo({ center: lngLat(centre[0], centre[1]), zoom, bearing, pitch });
       await api.ready();
@@ -125,6 +148,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     map,
     controller,
     camera,
+    route,
+    currentRoute: null,
     venue,
     async routeBetween(from, to) {
       const result = await createLocalRouter(venue).route({ origin: from, destination: to });

@@ -86,6 +86,25 @@ overlay.destroy();         // removes the layers and source
 
 Transfer markers appear where the route leaves a level; the destination marker where it ends.
 
+## Route rendering in 3D
+
+With the `cartography` option, `createRouteController` draws the route as part of the scene instead of an overlay on top of it.
+
+```ts
+const route3d = createRouteController(controller);
+route3d.showRoute(route, { progress: 0, showChevrons: true, sheen: false });
+route3d.setRouteProgress(0.4);              // animates; { animate: false } jumps
+route3d.setRouteProgressToStep(2);          // the start of the third manoeuvre
+route3d.clearRoute();                       // also restores the block height
+route3d.destroy();
+```
+
+- The line lies on the floor in `slot:route-under`, below the wall layers, so a block in front of it hides it. A copy in `slot:route-over` at `theme.opacity.xray` keeps a hidden stretch traceable. Layer ids are `wf-route-*` (`ROUTE_3D_LAYER_IDS`).
+- Progress is one `line-gradient` update per frame on the segment that holds the boundary; segments before it are drawn in the walked colour. Geometry is rebuilt only when the boundary crosses into another segment. Chevrons and the x-ray copy cover the remaining part only and are re-sliced once when the animation ends.
+- An array of routes is drawn as one route with one progress value.
+- While a route is shown, blocks are lowered to `elevation.navUnitHeight` (a few steps a second, because block heights are data-driven and each step re-lays the layers out) and restored on `clearRoute`.
+- The sheen is a moving highlight, off by default, capped at 30 updates a second, and always off under reduced motion.
+
 ## Camera helpers
 
 | Function | Use |

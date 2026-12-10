@@ -14,3 +14,4 @@ export * from './style/buildStyle.js';
 export { applyThemeToMap, cartographyMapOptions, venueThemeOf } from './presentation.js';
 export * from './motion/index.js';
 export * from './camera/index.js';
+export * from './route/index.js';

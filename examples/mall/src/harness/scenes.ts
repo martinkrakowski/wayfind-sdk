@@ -13,6 +13,14 @@ export interface SceneCamera {
 export type SceneFrame =
   | { kind: 'unit'; unitId: string }
   | { kind: 'venue'; padding: { top: number; right: number; bottom: number; left: number } };
+/** A route to draw in a scene, asked of the venue's own router. Progress is a fraction of the whole route. */
+export interface SceneRoute {
+  origin: string;
+  destination: string;
+  via?: readonly string[];
+  stepFree?: boolean;
+  progress?: number;
+}
 
 export interface Scene {
   id: string;
@@ -20,6 +28,7 @@ export interface Scene {
   levelId?: string;
   camera: SceneCamera;
   frame?: SceneFrame;
+  route?: SceneRoute;
   /** Also captured at 390x844, device pixel ratio 2. */
   phone?: boolean;
   /** Quality-bar criteria the scene is evidence for. */
@@ -44,6 +53,20 @@ const ring = (id: string, bearing: number): Scene => ({
   levelId: 'level-l1',
   camera: { centre: ATRIUM_SPOT, zoom: 19.5, bearing, pitch: 50 },
   covers: ['C2', 'C10'],
+});
+
+const ENTRANCE_RUN: Pick<SceneRoute, 'origin' | 'destination'> = { origin: 'op-north-entrance', destination: 'op-east-entrance' };
+/** West Hall to the Anchor Link along the service arcade, which runs behind the west anchor block. */
+const BEHIND_ANCHOR: Pick<SceneRoute, 'origin' | 'destination'> = { origin: 'sp-l1-west-hall', destination: 'sp-l1-east-link' };
+
+const routed = (id: string, camera: SceneCamera, route: SceneRoute, covers: readonly string[], phone = false): Scene => ({
+  id,
+  venue: 'greenfield',
+  levelId: 'level-l1',
+  camera,
+  route,
+  covers,
+  ...(phone ? { phone } : {}),
 });
 
 export const SCENES: readonly Scene[] = [
@@ -74,6 +97,12 @@ export const SCENES: readonly Scene[] = [
     frame: { kind: 'venue', padding: { top: 40, right: 40, bottom: 260, left: 320 } },
     covers: ['M3'],
   },
+  routed('G12', { centre: [135, 66], zoom: 18.1, bearing: 0, pitch: 0 }, { ...ENTRANCE_RUN, progress: 0 }, ['R1', 'R2', 'R5', 'M3'], true),
+  routed('G13', { centre: [100, 50], zoom: 19.6, bearing: 0, pitch: 40 }, { ...ENTRANCE_RUN, progress: 0.4 }, ['R3', 'R4', 'M5']),
+  routed('G14', { centre: [90, 66], zoom: 21.5, bearing: 180, pitch: 68 }, { ...ENTRANCE_RUN, progress: 0.15 }, ['R1', 'R2', 'M2'], true),
+  routed('G15', { centre: [40, 80], zoom: 19.6, bearing: 0, pitch: 68 }, { ...BEHIND_ANCHOR, progress: 0 }, ['R1', 'R2']),
+  routed('G16', { centre: [12, 84], zoom: 21.8, bearing: 20, pitch: 30 }, { ...BEHIND_ANCHOR, progress: 0.1 }, ['R6']),
+  routed('G17', { centre: [40, 78], zoom: 18.9, bearing: 0, pitch: 40 }, { ...BEHIND_ANCHOR, via: ['sp-l1-rear-arcade'], progress: 0.3 }, ['R8']),
 ];
 
 export function findScene(id: string): Scene {
