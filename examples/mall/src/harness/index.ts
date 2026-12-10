@@ -1,9 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { parseVenue } from '@wayfind-sdk/core';
-import type { Venue } from '@wayfind-sdk/core';
+import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core';
+import type { Route, Venue } from '@wayfind-sdk/core';
 import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
-import { attachVenue, BLANK_STYLE, cartographyMapOptions } from '@wayfind-sdk/maplibre';
+import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions } from '@wayfind-sdk/maplibre';
+import type { CameraDirector } from '@wayfind-sdk/maplibre';
 import type { MarkerConstructor, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
 import { findScene, SCENES } from './scenes.js';
 import type { Scene } from './scenes.js';
@@ -17,7 +18,13 @@ export interface HarnessApi {
   setTheme(theme: ThemeInput): Promise<void>;
   map: maplibregl.Map;
   controller: VenueMapController;
+  /** The camera director for the current controller; replaced when a scene switches venue. */
+  camera: CameraDirector;
   venue: Venue;
+  /** A route between two spaces of the current venue, for framing scenes. */
+  routeBetween(from: string, to: string): Promise<Route>;
+  /** Position of every manoeuvre of a route, in the order `frameStep` indexes them. */
+  stepPoints(route: Route): Array<[number, number]>;
   /** RGBA of one CSS pixel of the map canvas. Needs the harness's preserved drawing buffer. */
   sample(x: number, y: number): [number, number, number, number];
   scenes: typeof SCENES;
@@ -64,6 +71,12 @@ function createMap(container: HTMLElement, pixelRatio: number): maplibregl.Map {
   });
 }
 
+function frameScene(camera: CameraDirector, frame: NonNullable<Scene['frame']>): Promise<void> {
+  if (frame.kind === 'unit') return camera.frameUnit(frame.unitId, { animate: false });
+  camera.setPadding(frame.padding, { reframe: false });
+  return camera.frameVenue({ animate: false });
+}
+
 /** Mount the deterministic scene harness: `?harness=1&scene=G02&theme=dark`. */
 export async function mountHarness(root: HTMLElement, params: URLSearchParams): Promise<HarnessApi> {
   root.style.cssText = 'position:fixed;inset:0';
@@ -74,6 +87,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
   let venueKind: Scene['venue'] = 'greenfield';
   let theme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
   let controller = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false });
+
+  let camera = attachCamera(controller, { map });
 
   const api: HarnessApi = {
     ready: async () => {
@@ -87,13 +102,20 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
         venue = VENUES[scene.venue]();
         venueKind = scene.venue;
         controller = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false });
+        camera.destroy();
+        camera = attachCamera(controller, { map });
         api.controller = controller;
+        api.camera = camera;
         api.venue = venue;
       }
       if (scene.levelId !== undefined) controller.setLevel(scene.levelId);
       const { centre, zoom, bearing, pitch } = scene.camera;
       map.jumpTo({ center: lngLat(centre[0], centre[1]), zoom, bearing, pitch });
       await api.ready();
+      if (scene.frame) {
+        await frameScene(camera, scene.frame);
+        await api.ready();
+      }
     },
     async setTheme(next) {
       theme = next;
@@ -102,7 +124,14 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     },
     map,
     controller,
+    camera,
     venue,
+    async routeBetween(from, to) {
+      const result = await createLocalRouter(venue).route({ origin: from, destination: to });
+      if (!result.ok) throw new Error(`No route ${from} to ${to}: ${result.message}`);
+      return result.route;
+    },
+    stepPoints: (route) => route.legs.flatMap((leg) => buildManeuvers(leg, venue).map((m): [number, number] => [m.at.position[0], m.at.position[1]])),
     sample(x, y) {
       const canvas = map.getCanvas();
       const copy = document.createElement('canvas');
