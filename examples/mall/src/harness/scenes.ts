@@ -38,6 +38,12 @@ export interface Scene {
   /** Spaces whose labels are pinned, and HTML markers placed in local metres on the scene's level. */
   pinned?: readonly string[];
   markers?: ReadonlyArray<{ kind: 'here' | 'step' | 'destination'; at: readonly [x: number, y: number]; rank?: 'always' | 'high' | 'normal'; text?: string }>;
+  /** Interaction states to show: a hovered unit, a selected unit, a unit with keyboard focus. */
+  hover?: string;
+  selected?: string;
+  focus?: string;
+  /** A theme fixed by the scene; otherwise the `theme` URL parameter decides. */
+  theme?: 'high-contrast';
   /** Quality-bar criteria the scene is evidence for. */
   covers: readonly string[];
 }
@@ -86,6 +92,18 @@ const labelled = (id: string, zoom: number, extra: Partial<Scene> = {}): Scene =
   ...extra,
 });
 
+const SHOP_ROW_TILTED: SceneCamera = { centre: SHOP_ROW, zoom: 19.6, bearing: 20, pitch: 50 };
+const OPTICAL = 'sp-oakmere-optical';
+
+const interactive = (id: string, extra: Partial<Scene>, covers: readonly string[]): Scene => ({
+  id,
+  venue: 'greenfield',
+  levelId: 'level-l1',
+  camera: SHOP_ROW_TILTED,
+  covers,
+  ...extra,
+});
+
 export const SCENES: readonly Scene[] = [
   { id: 'G01', venue: 'greenfield', levelId: 'level-l1', camera: { centre: ATRIUM_SPOT, zoom: 18.4, bearing: 0, pitch: 0 }, covers: ['C1', 'C4'] },
   { id: 'G02', venue: 'greenfield', levelId: 'level-l1', camera: { centre: ATRIUM_SPOT, zoom: 18.4, bearing: 30, pitch: 45 }, phone: true, covers: ['C1', 'C2', 'C5'] },
@@ -120,6 +138,19 @@ export const SCENES: readonly Scene[] = [
   routed('G15', { centre: [40, 80], zoom: 19.6, bearing: 0, pitch: 68 }, { ...BEHIND_ANCHOR, progress: 0 }, ['R1', 'R2']),
   routed('G16', { centre: [12, 84], zoom: 21.8, bearing: 20, pitch: 30 }, { ...BEHIND_ANCHOR, progress: 0.1 }, ['R6']),
   routed('G17', { centre: [40, 78], zoom: 18.9, bearing: 0, pitch: 40 }, { ...BEHIND_ANCHOR, via: ['sp-l1-rear-arcade'], progress: 0.3 }, ['R8']),
+  interactive('G09', { hover: OPTICAL }, ['C7']),
+  interactive('G10', { selected: OPTICAL }, ['C7', 'A7']),
+  interactive('G11', { focus: OPTICAL, phone: true }, ['A3']),
+  {
+    id: 'G25',
+    venue: 'greenfield',
+    levelId: 'level-l1',
+    camera: { centre: ATRIUM_SPOT, zoom: 18.4, bearing: 30, pitch: 45 },
+    theme: 'high-contrast',
+    selected: OPTICAL,
+    focus: 'sp-aldermoor-fenwick',
+    covers: ['A8', 'A3'],
+  },
   labelled('G21', 19.4, { phone: true }),
   labelled('G22', 18.6, {
     pinned: ['sp-pretzel-post', 'sp-stitch-in-time'],
@@ -148,6 +179,9 @@ export const FLOOR_SCENES: readonly Scene[] = [
     covers: ['F5', 'R7'],
   },
 ];
+
+/** Scenes that show hover, selection, keyboard focus or a fixed theme. `states.spec.ts` owns their goldens. */
+export const isInteractionScene = (scene: Scene): boolean => [scene.hover, scene.selected, scene.focus, scene.theme].some((value) => value !== undefined);
 
 export function findScene(id: string): Scene {
   const all = [...SCENES, ...FLOOR_SCENES];

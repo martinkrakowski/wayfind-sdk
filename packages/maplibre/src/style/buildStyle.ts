@@ -14,6 +14,7 @@ export function buildCartographySources(venue: Venue, theme: Pick<WayfindTheme, 
     [CARTOGRAPHY_SOURCE_IDS.floors]: source(levels.map((l) => l.floor)),
     [CARTOGRAPHY_SOURCE_IDS.units]: source(levels.flatMap((l) => l.units)),
     [CARTOGRAPHY_SOURCE_IDS.roofs]: source(levels.flatMap((l) => l.roofs)),
+    [CARTOGRAPHY_SOURCE_IDS.focus]: source([]),
   };
 }
 

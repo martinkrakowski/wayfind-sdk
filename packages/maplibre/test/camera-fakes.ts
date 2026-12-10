@@ -85,7 +85,7 @@ export class FakeCameraMap implements CameraMapLike {
   }
 }
 
-export interface CameraRig { map: FakeCameraMap; controller: VenueMapController; venue: Venue; levels: string[]; release(): void }
+export interface CameraRig { map: FakeCameraMap; controller: VenueMapController; venue: Venue; levels: string[]; announced: string[]; release(): void }
 
 /** The greenfield venue behind a controller double whose `ready` the test can hold back. */
 export function cameraRig(options: { hold?: boolean } = {}): CameraRig {
@@ -95,15 +95,17 @@ export function cameraRig(options: { hold?: boolean } = {}): CameraRig {
   let release = (): void => undefined;
   const ready = options.hold ? new Promise<void>((resolve) => (release = resolve)) : Promise.resolve();
   let level = 'level-l1';
+  const announced: string[] = [];
   const controller = {
     map,
     venue,
     ready,
+    announceStep: (index: number, count: number, text: string) => announced.push(`${index}/${count}: ${text}`),
     getLevel: () => level,
     setLevel: (id: string) => {
       level = id;
       levels.push(id);
     },
   } as unknown as VenueMapController;
-  return { map, controller, venue, levels, release: () => release() };
+  return { map, controller, venue, levels, announced, release: () => release() };
 }

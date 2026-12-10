@@ -28,6 +28,12 @@ button { font: inherit; cursor: pointer; }
 .here-marker span { display: block; padding: 2px 8px; background: var(--accent); color: #fff; border-radius: 10px; font-size: 0.75rem; white-space: nowrap; }
 .here-marker::after { content: ''; display: block; width: 10px; height: 10px; margin: 2px auto 0; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
 .wayfind-label { font-size: 12px; font-weight: 600; color: var(--wf-label-text, #2b3542); pointer-events: none; text-shadow: 0 0 3px var(--wf-label-halo, #fff), 0 0 3px var(--wf-label-halo, #fff); white-space: nowrap; }
+/* Map buttons and the keyboard-revealed unit list sit over the map. */
+.map-controls { position: absolute; right: 12px; bottom: 28px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.map-controls button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid #5b6675; border-radius: 8px; background: #fff; color: #1d2530; }
+.unit-list { position: absolute; left: 12px; top: 12px; z-index: 3; max-height: 60%; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #5b6675; border-radius: 8px; }
+.unit-list button { display: block; width: 100%; padding: 8px 10px; border: 0; background: transparent; color: #1d2530; text-align: left; }
+.unit-list button[aria-pressed='true'] { background: #dbe7fb; font-weight: 700; }
 @media (max-width: 719px) {
   .app { grid-template-columns: 1fr; grid-template-rows: 1fr 55%; }
   .map-wrap { order: 1; }

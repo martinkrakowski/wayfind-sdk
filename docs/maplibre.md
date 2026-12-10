@@ -159,3 +159,31 @@ Create it after `attachVenue` and destroy it before the controller. From then on
 - **State.** Selection and hover are feature state on shared sources, the route is filtered by the controller's level, and camera padding is untouched, so all three survive a floor or mode change.
 
 `@wayfind-sdk/react` has `<FloorPicker levels value onChange />`, an unstyled group of toggle buttons with arrow-key movement.
+
+## Interaction states and accessibility
+
+Selection, keyboard focus, disabled units, announcements and the extra keys live in their own entry point, so the main entry stays small. Pass `createInteraction` to `attachVenue`; `VenueMapView` does it for you.
+
+```ts
+import { createInteraction } from '@wayfind-sdk/maplibre/interaction';
+
+const controller = attachVenue(map, venue, {
+  Marker: maplibregl.Marker,
+  cartography: true,
+  interaction: createInteraction,
+  selectOnClick: true, // a click selects; off by default, a click then only reports
+  messages: { selected: '{name} sélectionné' }, // any sentence can be replaced
+  ariaLabel: 'Plan du centre', // default: "<venue name> map"
+});
+controller.on('select', ({ unitId }) => console.log(unitId));
+controller.select('sp-oakmere-optical');
+```
+
+Without `interaction`, `select`, `setFocusedUnit`, `setDisabled` and `getUnitsInView` throw and `announce` does nothing.
+
+- **States.** A selected unit takes the selected roof and wall colours and lifts by `theme.interaction.liftM` over `liftMs` (instantly under reduced motion). Hover colours the roof only, and only for a fine pointer that can hover. A focused unit gets a thin ring at roof height in `theme.color.unit.focusRing`, which the theme check holds to 3:1. A disabled unit takes the disabled colour and cannot be hovered or selected. Selection is never colour alone: it lifts and its wall changes too.
+- **Touch.** When the exact point hits nothing, a coarse pointer queries a 10 px box around it.
+- **Keys.** MapLibre handles the arrows (pan), plus and minus (zoom) and Shift with the arrows (rotate and pitch). The SDK adds Page Up and Page Down (floor up and down), Escape (clear the selection) and Enter or Space (select the focused unit). They work from the canvas and from controls mounted inside the map.
+- **Announcements.** A polite `<output>` inside the map says "X selected", "Selection cleared", "Showing <floor>" and, from `CameraDirector.frameStep`, "Step n of m: <instruction>".
+- **React.** `<MapUnitList />` is the text equivalent of the map: the named units in view on the floor, as buttons. Focusing one rings it on the map and pans to it; pressing it selects it. It is visually hidden until a button has keyboard focus (needs `markers.css`) unless `visible` is set. `<MapControls />` renders unstyled zoom, rotate, tilt and recentre buttons for people who cannot pinch. `onSelect` on `VenueMapView` reports selection.
+- **Themes.** `theme: 'auto'` picks the high-contrast theme under `prefers-contrast: more`; the choice is made when the theme is resolved, not live. `markers.css` has `forced-colors` rules so markers keep their shapes.

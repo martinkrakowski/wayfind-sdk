@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { attachVenue } from '@wayfind-sdk/maplibre';
+import { createInteraction } from '@wayfind-sdk/maplibre/interaction';
 import type {
   AttachVenueOptions,
   MapLike,
@@ -9,6 +10,7 @@ import type {
   VenueMapController,
   VenueTheme,
   ThemeInput,
+  UnitEvent,
 } from '@wayfind-sdk/maplibre';
 import type { LevelId } from '@wayfind-sdk/core';
 import { useVenue } from './context.js';
@@ -31,8 +33,10 @@ export interface VenueMapViewProps {
   /** Read when the venue is attached; later changes are ignored. */
   labels?: NonNullable<AttachVenueOptions['labels']>;
   /** Hover and label options passed to `attachVenue`. Read when the venue is attached; later changes are ignored. */
-  attachOptions?: Pick<AttachVenueOptions, 'hover' | 'labelMinZoom' | 'labelLocales'>;
+  attachOptions?: Pick<AttachVenueOptions, 'hover' | 'labelMinZoom' | 'labelLocales' | 'interactive' | 'selectOnClick' | 'messages' | 'ariaLabel' | 'reducedMotion'>;
   onClick?: (event: VenueClickEvent) => void;
+  /** A unit was selected or the selection was cleared (`unitId` null), from the pointer, the keyboard or `MapUnitList`. */
+  onSelect?: (event: UnitEvent) => void;
   onReady?: (controller: VenueMapController) => void;
   className?: string;
   style?: CSSProperties;
@@ -55,7 +59,7 @@ function useLatest<T>(value: T): { readonly current: T } {
 
 function buildOptions(props: Latest): AttachVenueOptions {
   const { Marker, levelId, theme, labels, cartography, wayfindTheme, attachOptions } = props;
-  const options: AttachVenueOptions = { ...attachOptions, Marker };
+  const options: AttachVenueOptions = { interaction: createInteraction, ...attachOptions, Marker };
   if (cartography) options.cartography = cartography === true && wayfindTheme !== undefined ? { theme: wayfindTheme } : cartography;
   if (levelId !== undefined) options.initialLevelId = levelId;
   if (theme !== undefined) options.theme = theme;
@@ -111,9 +115,11 @@ export function VenueMapView(props: Readonly<VenueMapViewProps>): React.JSX.Elem
     if (!controller) return undefined;
     const offLevel = controller.on('levelchange', (event) => latest.current.onLevelChange?.(event.levelId));
     const offClick = controller.on('click', (event) => latest.current.onClick?.(event));
+    const offSelect = controller.on('select', (event) => latest.current.onSelect?.(event));
     return () => {
       offLevel();
       offClick();
+      offSelect();
     };
   }, [controller, latest]);
 

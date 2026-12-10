@@ -16,6 +16,10 @@
       "types": "./dist/floors/index.d.ts",
       "default": "./dist/floors/index.js"
     },
+    "./interaction": {
+      "types": "./dist/interaction/index.d.ts",
+      "default": "./dist/interaction/index.js"
+    },
     "./testing": {
       "types": "./dist/testing/index.d.ts",
       "default": "./dist/testing/index.js"

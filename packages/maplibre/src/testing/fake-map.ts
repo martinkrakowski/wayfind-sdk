@@ -10,7 +10,10 @@ export class FakeMap implements MapLike {
   readonly layers = new Map<string, any>();
   readonly featureState = new Map<string, Record<string, unknown>>();
   readonly listeners = new Map<string, Set<Listener>>();
-  readonly canvas: { style: { cursor: string }; parentElement?: HTMLElement | null } = { style: { cursor: '' } };
+  readonly canvas: { style: { cursor: string }; parentElement?: HTMLElement | null; setAttribute?(name: string, value: string): void } = { style: { cursor: '' } };
+  /** Points the fake viewport contains. Default: all of them. */
+  inView: (lngLat: [number, number]) => boolean = () => true;
+  bearing = 0;
   zoom = 0;
   private rendered: RenderedFeature[] = [];
 
@@ -141,7 +144,13 @@ export class FakeMap implements MapLike {
   getMaxPitch(): number {
     return 85;
   }
-  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null } {
+  getBounds(): { contains(lngLat: [number, number]): boolean } {
+    return { contains: (lngLat) => this.inView(lngLat) };
+  }
+  getBearing(): number {
+    return this.bearing;
+  }
+  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null; setAttribute?(name: string, value: string): void } {
     return this.canvas;
   }
 

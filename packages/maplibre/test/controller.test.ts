@@ -191,10 +191,10 @@ describe('controller', () => {
 describe('controller, 3D cartography', () => {
   const callsFor = (method: string) => map.calls.filter((c) => c.method === method);
 
-  it('adds three sources, ten layers and the root light', () => {
+  it('adds four sources, eleven layers and the root light', () => {
     attach({ cartography: true });
-    expect(callsFor('addSource').map((c) => c.args[0])).toEqual(['wf-floors', 'wf-units', 'wf-roofs']);
-    expect(callsFor('addLayer')).toHaveLength(10);
+    expect(callsFor('addSource').map((c) => c.args[0])).toEqual(['wf-floors', 'wf-units', 'wf-roofs', 'wf-focus']);
+    expect(callsFor('addLayer')).toHaveLength(11);
     expect(callsFor('setLight')).toHaveLength(1);
   });
 
