@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildManeuvers, lineLengthM, parseVenue } from '@wayfind-sdk/core';
+import { buildManeuvers, formatManeuver, lineLengthM, parseVenue } from '@wayfind-sdk/core';
 import type { LngLat, Maneuver, ResolvedEndpoint, RouteLeg, RouteSegment, Venue } from '@wayfind-sdk/core';
 import { HARBOUR_MALL_ORIGIN, harbourMall, localToLngLat } from '@wayfind-sdk/fixtures';
 
@@ -78,12 +78,12 @@ describe('maneuvers', () => {
     expect(ids).not.toContain('l1-n3');
   });
 
-  it('south entrance to Guest Services gives two right turns; the second names Gull & Anchor Outfitters', () => {
+  it('south entrance to Guest Services gives two right turns; the first names Gull & Anchor Outfitters', () => {
     const turns = buildManeuvers(southToGuest, venue).filter((m) => m.type === 'turn');
     expect(turns).toHaveLength(2);
     for (const t of turns) expect(t.type === 'turn' && t.direction).toBe('right');
-    const second = turns[1]!;
-    expect(second.type === 'turn' && second.landmark?.name).toBe('Gull & Anchor Outfitters');
+    const first = turns[0]!;
+    expect(first.type === 'turn' && first.landmark?.name).toBe('Gull & Anchor Outfitters');
   });
 
   it('only the first leg of a via route starts with a departure', () => {
@@ -93,6 +93,14 @@ describe('maneuvers', () => {
     expect(types(second)).toEqual(['turn', 'arrive']);
     expect(second[0]?.distanceBeforeM).toBe(0);
     expect(second[1]?.offsetM).toBeCloseTo(first[2]!.offsetM, 6);
+  });
+
+  it('a landmark is not repeated on consecutive turns', () => {
+    const turns = buildManeuvers(southToGuest, venue).filter((m) => m.type === 'turn');
+    expect(turns[0]?.type === 'turn' && turns[0].landmark?.name).toBe('Gull & Anchor Outfitters');
+    expect(turns[1]?.type === 'turn' && turns[1].landmark).toBeUndefined();
+    expect(turns[1]?.type === 'turn' && turns[1].followsTurn).toBe(true);
+    expect(formatManeuver(turns[1]!, { venue })).toBe('Then turn right');
   });
 
   it('level change carries connector type, levels and direction up', () => {

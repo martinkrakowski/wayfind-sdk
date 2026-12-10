@@ -5,6 +5,8 @@ import type { ConnectorType, Maneuver, TurnDirection, Venue } from './types.js';
 export interface MessageCatalog {
   depart(): string;
   turn(ctx: { direction: TurnDirection; landmark?: string }): string;
+  /** A turn soon after another that named the same landmark. Optional: falls back to `turn`. */
+  turnThen?(ctx: { direction: TurnDirection }): string;
   levelChange(ctx: { connectorType: ConnectorType; direction: 'up' | 'down'; levelName: string }): string;
   arrive(ctx: { name?: string }): string;
 }
@@ -24,6 +26,7 @@ export function formatManeuver(maneuver: Maneuver, options: FormatOptions = {}):
     case 'depart':
       return messages.depart();
     case 'turn': {
+      if (maneuver.followsTurn === true && messages.turnThen) return messages.turnThen({ direction: maneuver.direction });
       const landmark = maneuver.landmark && localize(maneuver.landmark.name, locales);
       return messages.turn(
         landmark === undefined || landmark === '' || landmark === null

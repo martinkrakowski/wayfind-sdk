@@ -14,6 +14,8 @@ import type {
 
 const MIN_STEP_M = 0.05;
 const STRAIGHT_DEG = 2;
+/** A turn this close to the previous one is announced as "Then turn ...". */
+const THEN_GAP_M = 15;
 
 interface PathPoint {
   readonly position: LngLat;
@@ -160,8 +162,11 @@ function emitTurns(
     if (Math.abs(angle) >= settings.minTurnDeg) {
       const at: VenuePoint = { position: first.position, levelId: segment.levelId };
       const landmark = findLandmark(venue, at, settings);
-      emitter.push(
-        (distanceBeforeM, offsetM) => ({
+      emitter.push((distanceBeforeM, offsetM) => {
+        const prev = emitter.out[emitter.out.length - 1];
+        const repeated =
+          landmark !== undefined && prev?.type === 'turn' && prev.landmark?.spaceId === landmark.spaceId;
+        return {
           type: 'turn',
           at,
           distanceBeforeM,
@@ -170,10 +175,10 @@ function emitTurns(
           bearingAfterDeg: bearingOut,
           direction: directionOf(angle),
           angleDeg: angle,
-          ...(landmark ? { landmark } : {}),
-        }),
-        baseM + first.offsetM,
-      );
+          ...(landmark && !repeated ? { landmark } : {}),
+          ...(repeated && distanceBeforeM <= THEN_GAP_M ? { followsTurn: true as const } : {}),
+        };
+      }, baseM + first.offsetM);
     }
     i = end + 1;
   }
