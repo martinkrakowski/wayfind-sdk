@@ -120,6 +120,22 @@ describe('fixture', () => {
     expect(Math.abs(north - 100)).toBeLessThan(0.01);
   });
 
+  it('localToLngLat with a bearing turns the grid clockwise and keeps distances', () => {
+    const o: LngLat = [-79.468, 43.7427];
+    const [e0, n0] = localToLngLat(o, 0, 0, 90);
+    expect([e0, n0]).toEqual(o);
+    // Bearing 90: local +y points east, local +x points south.
+    const y = localToLngLat(o, 0, 100, 90);
+    expect(Math.abs(distM(o, y) - 100)).toBeLessThan(0.01);
+    expect(y[0]).toBeGreaterThan(o[0]);
+    expect(Math.abs(y[1] - o[1])).toBeLessThan(1e-6);
+    const x = localToLngLat(o, 100, 0, 90);
+    expect(x[1]).toBeLessThan(o[1]);
+    expect(Math.abs(distM(o, x) - 100)).toBeLessThan(0.01);
+    expect(localToLngLat(o, 30, 40, 0)).toEqual(localToLngLat(o, 30, 40));
+    expect(localToLngLat(o, 30, 40, 360)).toEqual(localToLngLat(o, 30, 40));
+  });
+
   it('geojson file on disk matches the module', () => {
     const text = `${JSON.stringify(harbourMall, null, 2)}\n`;
     if (process.env.UPDATE_FIXTURE === '1') writeFileSync(GEOJSON_PATH, text);

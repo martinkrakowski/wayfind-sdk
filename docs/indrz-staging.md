@@ -87,7 +87,7 @@ node packages/adapter-indrz/scripts/greenfield-to-indrz-sql.mjs --out /tmp/load.
 ssh <host> 'kubectl -n indrz-staging exec -i deploy/db -- sh -c "psql -v ON_ERROR_STOP=1 -U \$POSTGRES_USER -d \$POSTGRES_DB -q"' < /tmp/load.sql
 ```
 
-The loader deletes and recreates the venue, so running it again resets the data.
+The loader deletes and recreates the venue, so running it again resets the data. The venue was moved from mid-ocean to Downsview, Toronto (see `GREENFIELD_COMMONS_ORIGIN`), so a staging server loaded earlier still holds the old coordinates: run the loader again, then re-record `packages/adapter-indrz/test/fixtures/recorded/` with `scripts/record-fixtures.mjs`. The committed recordings are live responses and still carry the old coordinates until someone with access to the server does that.
 
 Make the read-only token: create a user that is neither staff nor superuser and give it a DRF token with `kubectl -n indrz-staging exec -i deploy/api -- python3 manage.py shell`. Write the key to `k8s-token.env` on the host and nowhere else.
 

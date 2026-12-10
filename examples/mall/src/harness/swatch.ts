@@ -1,6 +1,7 @@
 import { parseVenue } from '@wayfind-sdk/core';
 import type { SpaceCategory, Venue, VenueCollection, VenueFeature } from '@wayfind-sdk/core';
-import { GREENFIELD_COMMONS_ORIGIN, localToLngLat } from '@wayfind-sdk/fixtures';
+import { localToLngLat } from '@wayfind-sdk/fixtures';
+import { HARNESS_ORIGIN } from './frame.js';
 
 const CATEGORIES: readonly SpaceCategory[] = ['unit', 'restroom', 'other', 'nonpublic', 'walkway', 'parking'];
 const SIZE_M = 14;
@@ -9,7 +10,7 @@ const LEVEL_ID = 'sw-l1';
 
 function rectangle(x: number, y: number, w: number, h: number): Array<[number, number]> {
   const corners: Array<[number, number]> = [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
-  return corners.map(([cx, cy]) => localToLngLat(GREENFIELD_COMMONS_ORIGIN, cx, cy) as [number, number]);
+  return corners.map(([cx, cy]) => localToLngLat(HARNESS_ORIGIN, cx, cy) as [number, number]);
 }
 
 /** Centre of swatch `index`, in local metres from the shared origin. */

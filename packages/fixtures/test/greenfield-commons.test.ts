@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { createLocalRouter, parseVenue, validateVenue, type Route, type RouteResult, type VenueFeature } from '@wayfind-sdk/core';
-import { GREENFIELD_COMMONS_IDS as ids, greenfieldCommons } from '../src/index.js';
+import {
+  GREENFIELD_COMMONS_BEARING, GREENFIELD_COMMONS_IDS as ids, GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat,
+} from '../src/index.js';
 import { greenfieldCommonsJson } from '../src/greenfield-commons/build.js';
 
 const venue = parseVenue(greenfieldCommons);
@@ -164,5 +166,24 @@ describe('greenfield commons', () => {
   it('greenfield commons: build.ts output equals the committed venue.json', () => {
     expect(readFileSync(GEOJSON_PATH, 'utf8')).toBe(greenfieldCommonsJson());
     expect(JSON.parse(readFileSync(GEOJSON_PATH, 'utf8'))).toEqual(greenfieldCommons);
+  });
+
+  it('greenfield commons: every feature and occupant id is exactly the set recorded before georeferencing', () => {
+    const recorded = JSON.parse(readFileSync(fileURLToPath(new URL('./greenfield-commons.ids.json', import.meta.url)), 'utf8')) as string[];
+    expect(features.map((f) => f.properties.id).sort()).toEqual(recorded);
+  });
+
+  it('greenfield commons: sits at Downsview, Toronto, with the Transit Plaza on the north-west side', () => {
+    const [lng, lat] = GREENFIELD_COMMONS_ORIGIN;
+    expect(lat).toBeGreaterThan(43.73);
+    expect(lat).toBeLessThan(43.76);
+    expect(lng).toBeGreaterThan(-79.49);
+    expect(lng).toBeLessThan(-79.46);
+    const plaza = features.find((f) => f.properties.id === ids.transitPlaza);
+    const centre = localToLngLat(GREENFIELD_COMMONS_ORIGIN, 90, 45, GREENFIELD_COMMONS_BEARING);
+    const at = plaza?.geometry?.coordinates as [number, number] | undefined;
+    const [plazaLng, plazaLat] = at ?? [Number.NaN, Number.NaN];
+    expect(plazaLng).toBeLessThan(centre[0]);
+    expect(plazaLat).toBeGreaterThan(centre[1]);
   });
 });

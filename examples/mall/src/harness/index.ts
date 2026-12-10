@@ -3,7 +3,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core';
 import { buildRenderGeometry, withRenderGeometry } from '@wayfind-sdk/core/render-geometry';
 import type { Route, Venue } from '@wayfind-sdk/core';
-import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
+import { greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
+import { HARNESS_ORIGIN, toHarnessFrame } from './frame.js';
 import type { ThreeHandle, ThreeMapHost } from '@wayfind-sdk/maplibre/three';
 import { attachCamera, attachVenue, BLANK_STYLE, lightTheme, cartographyMapOptions, createRouteController, destinationMarker, labelFontFaces, stepMarker } from '@wayfind-sdk/maplibre';
 import { createFloorController } from '@wayfind-sdk/maplibre/floors';
@@ -59,14 +60,14 @@ declare global {
 maplibregl.setWorkerUrl(workerUrl);
 
 function lngLat(x: number, y: number): [number, number] {
-  const [lng, lat] = localToLngLat(GREENFIELD_COMMONS_ORIGIN, x, y);
+  const [lng, lat] = localToLngLat(HARNESS_ORIGIN, x, y);
   return [lng, lat];
 }
 
 /** `?precomputed=1` loads the venue with its render geometry built ahead of time, as `wayfind build-venue` writes it. */
 let precomputed = false;
 const greenfieldVenue = (): Venue => {
-  const venue = parseVenue(greenfieldCommons);
+  const venue = parseVenue(toHarnessFrame(greenfieldCommons));
   return precomputed ? parseVenue(withRenderGeometry(venue.source, buildRenderGeometry(venue))) : venue;
 };
 
