@@ -1,0 +1,53 @@
+# The image is built from the pinned INDRZ commit (see docs/indrz-staging.md) and pushed to the
+# namespace's loopback registry; the node pulls it from there.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: indrz-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: api
+          image: 127.0.0.1:31939/indrz-staging-api:3769233
+          resources:
+            requests: { cpu: 100m, memory: 256Mi, ephemeral-storage: 1Gi }
+            limits: { memory: 1Gi, ephemeral-storage: 1Gi }
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef: { name: indrz-env }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            tcpSocket: { port: 8000 }
+            periodSeconds: 10
+          volumeMounts:
+            - { name: data, mountPath: /opt/data }
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: indrz-staging
+spec:
+  selector: { app: api }
+  ports:
+    - port: 8000
+      targetPort: 8000
