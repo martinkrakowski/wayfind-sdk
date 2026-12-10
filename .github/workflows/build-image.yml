@@ -1,0 +1,125 @@
+# Build, scan, sign and publish the INDRZ staging API image (pinned upstream commit plus
+# packages/adapter-indrz/staging/Dockerfile.overlay). Adapted from the platform repository's
+# templates/build-image.yml and the greenfield-wayfinding workflow. Keep this file name: it is part
+# of the signing identity that platform's Kyverno policy `verify-ghcr-signatures` accepts
+# (build-image.yml on refs/heads/main, trigger `push`).
+#
+# - Pull requests build and scan, read-only: no push, no signature. So does a manual run
+#   (workflow_dispatch): its signature would carry the wrong trigger and be rejected by the policy,
+#   so it never pushes.
+# - Only a push to main that touches the staging directory or this file gets packages:write and
+#   id-token:write: it pushes by digest, scans the pushed image, writes an SBOM, signs keyless
+#   (GitHub OIDC) and attests the SBOM.
+# - Deploys never come from CI: promote the digest from the job summary with a pull request to
+#   martinkrakowski/platform (apps/staging/indrz).
+#
+# Amd64 only: the only consumer is the single-node staging cluster (x86_64).
+name: build-image
+on:
+  pull_request:
+    paths:
+      - packages/adapter-indrz/staging/**
+      - .github/workflows/build-image.yml
+  push:
+    branches: [main]
+    paths:
+      - packages/adapter-indrz/staging/**
+      - .github/workflows/build-image.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-image-${{ github.ref }}
+  # Never cancel main: a cancel between push and sign would leave an unsigned image in GHCR.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+env:
+  TRIVY_VERSION: v0.77.0
+  # Keep both in step with docs/indrz-staging.md and Dockerfile.overlay's FROM line.
+  INDRZ_COMMIT: 3769233fe2013ecd58d98032b44c96fc84fe7da1
+  IMAGE: ghcr.io/martinkrakowski/indrz-staging-api
+jobs:
+  check:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567  # v0.3.1
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+      - name: Fetch the pinned upstream commit
+        run: |
+          git init -q "$RUNNER_TEMP/src"
+          git -C "$RUNNER_TEMP/src" fetch -q --depth 1 https://github.com/indrz/indrz-be.git "$INDRZ_COMMIT"
+          git -C "$RUNNER_TEMP/src" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/src" rev-parse HEAD)" = "$INDRZ_COMMIT"
+      - name: Build the upstream image and the overlay (no push)
+        run: |
+          tag="indrz-staging/api:${INDRZ_COMMIT::7}"
+          docker build -t "$tag" -f "$RUNNER_TEMP/src/devops/docker/local/indrz_api/Dockerfile" "$RUNNER_TEMP/src"
+          docker build -t "scan-$GITHUB_RUN_ID" -f packages/adapter-indrz/staging/Dockerfile.overlay packages/adapter-indrz/staging
+      - name: Scan the image
+        run: trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed --no-progress "scan-$GITHUB_RUN_ID"
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567  # v0.3.1
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+      - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+      - name: Fetch the pinned upstream commit
+        run: |
+          git init -q "$RUNNER_TEMP/src"
+          git -C "$RUNNER_TEMP/src" fetch -q --depth 1 https://github.com/indrz/indrz-be.git "$INDRZ_COMMIT"
+          git -C "$RUNNER_TEMP/src" checkout -q FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/src" rev-parse HEAD)" = "$INDRZ_COMMIT"
+      - name: Log in to GHCR with this job's own token
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push
+        run: |
+          tag="indrz-staging/api:${INDRZ_COMMIT::7}"
+          docker build -t "$tag" -f "$RUNNER_TEMP/src/devops/docker/local/indrz_api/Dockerfile" "$RUNNER_TEMP/src"
+          docker build \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE:sha-${GITHUB_SHA::12}" -f packages/adapter-indrz/staging/Dockerfile.overlay \
+            packages/adapter-indrz/staging
+          docker push "$IMAGE:sha-${GITHUB_SHA::12}"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:sha-${GITHUB_SHA::12}")
+          echo "DIGEST=${digest#*@}" >> "$GITHUB_ENV"
+      - name: Scan the pushed image
+        run: trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed --no-progress "$IMAGE@$DIGEST"
+      - name: SBOM, signature and SBOM attestation (keyless, this workflow's identity)
+        run: |
+          syft "$IMAGE@$DIGEST" -o spdx-json > "$RUNNER_TEMP/sbom.spdx.json"
+          # Classic signature format, as platform's template, until Kyverno's verification of cosign 3
+          # bundles is proved.
+          cosign sign --yes --new-bundle-format=false --use-signing-config=false "$IMAGE@$DIGEST"
+          cosign attest --yes --new-bundle-format=false --use-signing-config=false --type spdxjson \
+            --predicate "$RUNNER_TEMP/sbom.spdx.json" "$IMAGE@$DIGEST"
+      - name: Record the digest for the promotion pull request
+        run: |
+          echo "Promote with a platform pull request (apps/staging/indrz): \`$IMAGE@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+      - name: Log out
+        if: always()
+        run: docker logout ghcr.io >/dev/null 2>&1 || true
