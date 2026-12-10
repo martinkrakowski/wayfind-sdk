@@ -85,6 +85,7 @@ jobs:
           version: ${{ env.TRIVY_VERSION }}
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128  # v2.0.4
       - name: Fetch the pinned upstream commit
         run: |
           git init -q "$RUNNER_TEMP/src"
@@ -115,8 +116,21 @@ jobs:
           # Classic signature format, as platform's template, until Kyverno's verification of cosign 3
           # bundles is proved.
           cosign sign --yes --new-bundle-format=false --use-signing-config=false "$IMAGE@$DIGEST"
-          cosign attest --yes --new-bundle-format=false --use-signing-config=false --type spdxjson \
-            --predicate "$RUNNER_TEMP/sbom.spdx.json" "$IMAGE@$DIGEST"
+          # The full SPDX SBOM of this image is too large for one public transparency-log entry, so it
+          # is attached to the image in GHCR as an OCI referrer, and a small signed attestation in the
+          # log binds that file to the image by its SHA-256. Verify with `oras discover` / `oras pull`
+          # plus `cosign verify-attestation --type https://github.com/martinkrakowski/wayfind-sdk/sbom-ref/v1`.
+          oras attach --artifact-type application/spdx+json "$IMAGE@$DIGEST" \
+            "$RUNNER_TEMP/sbom.spdx.json:application/spdx+json" --disable-path-validation --format json \
+            | jq -r .digest > "$RUNNER_TEMP/sbom.ref"
+          grep -q "^sha256:" "$RUNNER_TEMP/sbom.ref"
+          jq -n --arg sha "$(sha256sum "$RUNNER_TEMP/sbom.spdx.json" | cut -d' ' -f1)" \
+            --arg ref "$(cat "$RUNNER_TEMP/sbom.ref")" \
+            --arg tool "syft $(syft version -o json | jq -r .version)" \
+            '{sbomFormat: "spdx-json", sbomSha256: $sha, referrerDigest: $ref, generator: $tool}' \
+            > "$RUNNER_TEMP/sbom-ref.json"
+          cosign attest --yes --new-bundle-format=false --use-signing-config=false \
+            --type https://github.com/martinkrakowski/wayfind-sdk/sbom-ref/v1 --predicate "$RUNNER_TEMP/sbom-ref.json" "$IMAGE@$DIGEST"
       - name: Record the digest for the promotion pull request
         run: |
           echo "Promote with a platform pull request (apps/staging/indrz): \`$IMAGE@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
