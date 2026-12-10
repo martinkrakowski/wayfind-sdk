@@ -4,3 +4,7 @@
 interface AbortSignal {
   readonly aborted: boolean;
 }
+interface AbortSignal {
+  addEventListener(type: 'abort', listener: () => void, options?: { once?: boolean }): void;
+  removeEventListener(type: 'abort', listener: () => void): void;
+}

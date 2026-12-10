@@ -1,4 +1,3 @@
-/// <reference lib="dom" />
 import { localize } from './localize.js';
 import { createLocalRouter } from './router.js';
 import { AdapterError } from './types.js';
@@ -16,8 +15,14 @@ import type {
 } from './types.js';
 import { VenueValidationError, parseVenue } from './venue.js';
 
-export type GeoJsonSource = VenueCollection | Venue | string | URL | (() => Promise<unknown>);
-export interface GeoJsonAdapterOptions { fetch?: typeof fetch }
+/** The part of a fetch Response the adapter reads. */
+export interface FetchResponseLike { readonly ok: boolean; readonly status: number; json(): Promise<unknown> }
+/** A `fetch`-compatible function. Structural, so core needs no DOM lib. */
+export type FetchLike = (url: string) => Promise<FetchResponseLike>;
+/** Anything with an `href`, such as a WHATWG `URL`. */
+export interface UrlLike { readonly href: string }
+export type GeoJsonSource = VenueCollection | Venue | string | UrlLike | (() => Promise<unknown>);
+export interface GeoJsonAdapterOptions { fetch?: FetchLike }
 
 const DEFAULT_LIMIT = 20;
 
@@ -31,8 +36,8 @@ function isVenue(value: unknown): value is Venue {
   return typeof candidate.get === 'function' && typeof candidate.source === 'object';
 }
 
-async function fetchJson(url: string, doFetch: typeof fetch): Promise<unknown> {
-  let response: Response;
+async function fetchJson(url: string, doFetch: FetchLike): Promise<unknown> {
+  let response: FetchResponseLike;
   try {
     response = await doFetch(url);
   } catch (error) {
@@ -57,10 +62,20 @@ async function runLoader(loader: () => Promise<unknown>): Promise<unknown> {
   }
 }
 
-async function readSource(source: GeoJsonSource, doFetch: typeof fetch): Promise<Venue> {
+function isRemote(source: GeoJsonSource): source is string | UrlLike {
+  return typeof source === 'string' || (typeof source === 'object' && 'href' in source && typeof source.href === 'string');
+}
+
+function defaultFetch(): FetchLike {
+  const chosen = (globalThis as { fetch?: (url: string) => Promise<FetchResponseLike> }).fetch;
+  if (typeof chosen !== 'function') throw new AdapterError('network', 'No fetch available; pass options.fetch');
+  return (url) => chosen(url);
+}
+
+async function readSource(source: GeoJsonSource, doFetch: FetchLike): Promise<Venue> {
   if (isVenue(source)) return source;
   if (typeof source === 'function') return parseVenue(await runLoader(source));
-  if (typeof source === 'string' || source instanceof URL) {
+  if (isRemote(source)) {
     return parseVenue(await fetchJson(typeof source === 'string' ? source : source.href, doFetch));
   }
   return parseVenue(source);
@@ -173,14 +188,13 @@ export function createGeoJsonAdapter(
   source: GeoJsonSource,
   options?: GeoJsonAdapterOptions,
 ): WayfindAdapter & { search(query: string, options?: SearchOptions): Promise<SearchResult[]> } {
-  const doFetch = options?.fetch ?? globalThis.fetch;
   let venue: Venue | undefined;
   let pending: Promise<Venue> | undefined;
   let router: LocalRouter | undefined;
 
   const load = (): Promise<Venue> => {
     if (venue !== undefined) return Promise.resolve(venue);
-    pending ??= readSource(source, doFetch).then(
+    pending ??= readSource(source, options?.fetch ?? defaultFetch()).then(
       (loaded) => {
         venue = loaded;
         pending = undefined;
@@ -213,10 +227,9 @@ export function createGeoJsonAdapter(
   const search = async (query: string, searchOptions?: SearchOptions): Promise<SearchResult[]> =>
     searchVenue(await loadVenue(searchOptions), query, searchOptions);
 
-  const isRemote = typeof source === 'string' || source instanceof URL;
   return {
     id: 'geojson',
-    capabilities: { accessibleRouting: true, via: 'native', avoidConnectorTypes: true, search: true, offline: !isRemote },
+    capabilities: { accessibleRouting: true, via: 'native', avoidConnectorTypes: true, search: true, offline: !isRemote(source) },
     loadVenue,
     route,
     search,

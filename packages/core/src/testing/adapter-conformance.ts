@@ -1,4 +1,3 @@
-/// <reference lib="dom" />
 import type {
   FeatureId,
   LevelId,
@@ -90,7 +89,9 @@ async function routeCase(adapter: WayfindAdapter, venue: Venue, testCase: Confor
 async function abortCheck(adapter: WayfindAdapter, suite: ConformanceSuite): Promise<string | undefined> {
   const first = suite.cases[0];
   if (first === undefined) return undefined;
-  const controller = new AbortController();
+  const Controller = (globalThis as { AbortController?: new () => { signal: AbortSignal; abort(): void } }).AbortController;
+  if (Controller === undefined) return undefined;
+  const controller = new Controller();
   controller.abort();
   const result = await adapter.route(first.request, { signal: controller.signal });
   return !result.ok && result.reason === 'aborted' ? undefined : 'an already-aborted signal did not resolve aborted';
