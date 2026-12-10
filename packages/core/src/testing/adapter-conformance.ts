@@ -31,6 +31,14 @@ function validCoordinate(point: LngLat): boolean {
   return Number.isFinite(lng) && Number.isFinite(lat) && Math.abs(lng) <= 180 && Math.abs(lat) <= 90;
 }
 
+/** Returns a description of a segment's structural problem, or undefined. */
+function segmentProblem(segment: Route['legs'][number]['segments'][number], levelIds: ReadonlySet<string>): string | undefined {
+  if (!levelIds.has(segment.levelId)) return `segment on unknown level ${segment.levelId}`;
+  if (segment.coordinates.length === 0) return 'a segment has no coordinates';
+  const bad = segment.coordinates.find((point) => !validCoordinate(point));
+  return bad === undefined ? undefined : `invalid [lng, lat] coordinate [${bad.join(', ')}]`;
+}
+
 /** Returns a description of the first structural problem in a route, or undefined. */
 function routeProblem(route: Route, venue: Venue): string | undefined {
   const levelIds = new Set(venue.levels.map((level) => level.id));
@@ -40,12 +48,8 @@ function routeProblem(route: Route, venue: Venue): string | undefined {
   let legSum = 0;
   for (const leg of route.legs) {
     legSum += leg.distanceM;
-    for (const segment of leg.segments) {
-      if (!levelIds.has(segment.levelId)) return `segment on unknown level ${segment.levelId}`;
-      if (segment.coordinates.length === 0) return 'a segment has no coordinates';
-      const bad = segment.coordinates.find((point) => !validCoordinate(point));
-      if (bad !== undefined) return `invalid [lng, lat] coordinate [${bad.join(', ')}]`;
-    }
+    const problem = leg.segments.map((segment) => segmentProblem(segment, levelIds)).find((p) => p !== undefined);
+    if (problem !== undefined) return problem;
   }
   if (Math.abs(route.distanceM - legSum) > LEG_SUM_TOLERANCE_M) {
     return `route.distanceM ${route.distanceM} differs from the sum of its legs ${legSum}`;
@@ -112,21 +116,21 @@ export async function runAdapterConformance(suite: ConformanceSuite): Promise<Co
   const results: ConformanceResult[] = [];
   let venue: Venue | undefined;
 
-  results.push(
-    await attempt('loadVenue resolves to a venue with at least one level', async () => {
-      venue = await adapter.loadVenue();
-      return venue.levels.length > 0 ? undefined : 'the venue has no levels';
-    }),
-  );
-  results.push(
-    await attempt('loadVenue returns the same object twice', async () =>
-      (await adapter.loadVenue()) === (await adapter.loadVenue()) ? undefined : 'two calls returned different objects',
-    ),
-  );
-  results.push(await attempt('an already-aborted signal resolves aborted', () => abortCheck(adapter, suite)));
+  const loads = await attempt('loadVenue resolves to a venue with at least one level', async () => {
+    venue = await adapter.loadVenue();
+    return venue.levels.length > 0 ? undefined : 'the venue has no levels';
+  });
+  const cached = await attempt('loadVenue returns the same object twice', async () => {
+    const first = await adapter.loadVenue();
+    const second = await adapter.loadVenue();
+    return first === second ? undefined : 'two calls returned different objects';
+  });
+  const aborts = await attempt('an already-aborted signal resolves aborted', () => abortCheck(adapter, suite));
+  results.push(loads, cached, aborts);
   // Sequential by design: results keep case order and a remote adapter is not hit in parallel.
   for (const testCase of suite.cases) {
     results.push(
+      // NOSONAR: sequential by design, see the comment above
       await attempt(`route: ${testCase.name}`, async () =>
         venue === undefined ? 'the venue did not load' : routeCase(adapter, venue, testCase),
       ),
