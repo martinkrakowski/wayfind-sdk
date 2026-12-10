@@ -25,8 +25,9 @@ export interface FloorPickerProps {
   buttonClassName?: string;
 }
 
-const FORWARD = ['ArrowDown', 'ArrowRight'];
-const BACKWARD = ['ArrowUp', 'ArrowLeft'];
+const HIDDEN = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' } as const;
+const FORWARD = new Set(['ArrowDown', 'ArrowRight']);
+const BACKWARD = new Set(['ArrowUp', 'ArrowLeft']);
 
 /** The index (in the order shown) to move focus to for an arrow, Home or End key, skipping disabled levels; -1 when the key means nothing. */
 export function nextFloorIndex(options: readonly FloorOption[], from: number, key: string): number {
@@ -34,8 +35,8 @@ export function nextFloorIndex(options: readonly FloorOption[], from: number, ke
   if (enabled.length === 0) return -1;
   if (key === 'Home') return enabled[0] as number;
   if (key === 'End') return enabled.at(-1) as number;
-  if (!FORWARD.includes(key) && !BACKWARD.includes(key)) return -1;
-  const delta = FORWARD.includes(key) ? 1 : -1;
+  if (!FORWARD.has(key) && !BACKWARD.has(key)) return -1;
+  const delta = FORWARD.has(key) ? 1 : -1;
   const position = enabled.indexOf(from);
   return enabled[(position + delta + enabled.length) % enabled.length] as number;
 }
@@ -58,7 +59,8 @@ export function FloorPicker(props: Readonly<FloorPickerProps>): React.JSX.Elemen
   };
 
   return (
-    <div role="group" aria-label={label} className={className}>
+    <fieldset aria-label={label} className={className} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
+      <legend style={HIDDEN}>{label}</legend>
       {shown.map((level, index) => (
         <button
           key={level.id}
@@ -76,6 +78,6 @@ export function FloorPicker(props: Readonly<FloorPickerProps>): React.JSX.Elemen
           {level.shortName}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }

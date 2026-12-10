@@ -93,7 +93,7 @@ export class FloorController {
   private mode: FloorMode;
   private active: LevelId;
   private offsets: Map<LevelId, number>;
-  private looks = new Map<LevelId, LevelLook>();
+  private readonly looks = new Map<LevelId, LevelLook>();
   private animation: Animation | undefined;
   private settledPromise: Promise<void> = Promise.resolve();
   private animateNext = true;
@@ -117,9 +117,9 @@ export class FloorController {
     this.mode = options.floorMode ?? 'single';
     this.active = controller.getLevel();
     this.offsets = levelOffsets(this.venue, this.mode, theme.elevation.floorSpacing);
-    this.looks = this.targets();
+    for (const [id, look] of this.targets()) this.looks.set(id, look);
     this.markers = new FloorChangeMarkers(controller, { onActivate: (id) => {
-        this.setFloor(id);
+        this.setFloor(id).catch(() => undefined);
       }, altitudeOf: (id) => this.getAltitude(id) });
     if (!this.map.hasImage(iconImageId('elevator'))) registerIcons(this.map, theme);
     this.addGroups();
@@ -375,7 +375,7 @@ export class FloorController {
     this.applyLabelHeight();
     this.applyCamera();
     for (const handler of this.handlers.floorchange.slice()) handler({ floorId: levelId, previous });
-    this.run(withMotion, previous);
+    this.run(withMotion, previous).catch(() => undefined);
   }
 
   private onTheme(next: WayfindTheme): void {

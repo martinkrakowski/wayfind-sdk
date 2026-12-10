@@ -83,7 +83,7 @@ export function routeRibbon(plan: RoutePlan, fraction: number, options: RibbonOp
     const props = { levelId: segment.levelId, base, top: base + options.thicknessM };
     features.push(...pieces(done, { ...props, walked: 1 }, options.widthM), ...pieces(left, { ...props, walked: 0 }, options.widthM));
     const next = segments[segment.index + 1];
-    if (next && next.legIndex === segment.legIndex && next.levelId !== segment.levelId) {
+    if (next?.legIndex === segment.legIndex && next.levelId !== segment.levelId) {
       features.push(...transition(segment, next, segment.index < here.segmentIndex ? 1 : 0, options));
     }
   }

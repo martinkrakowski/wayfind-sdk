@@ -13,6 +13,7 @@ const L2 = 'level-l2';
 
 // ---- Goldens: only inside the pinned container; see Dockerfile. ----
 test.describe('floor goldens', () => {
+  // Skipped outside the container: pixels are only reproducible under the pinned software GL.
   test.skip(!IN_CONTAINER, 'goldens run only in the pinned container');
   for (const scene of FLOOR_SCENES) {
     for (const scheme of SCHEMES) {
