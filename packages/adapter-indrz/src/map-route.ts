@@ -93,8 +93,8 @@ function readCoordinates(line: unknown, crs: SourceCrs): LngLat[] | undefined {
 
 function appendCoordinates(target: LngLat[], extra: readonly LngLat[]): void {
   for (const point of extra) {
-    const last = target[target.length - 1];
-    if (last === undefined || last[0] !== point[0] || last[1] !== point[1]) target.push(point);
+    const last = target.at(-1);
+    if (last?.[0] !== point[0] || last[1] !== point[1]) target.push(point);
   }
 }
 
@@ -132,7 +132,7 @@ function readParts(features: readonly unknown[], crs: SourceCrs): Part[] | undef
 function groupDrafts(parts: readonly Part[]): Draft[] {
   const drafts: Draft[] = [];
   for (const part of parts) {
-    const current = drafts[drafts.length - 1];
+    const current = drafts.at(-1);
     if (current !== undefined && current.floor === part.floor) {
       appendCoordinates(current.coordinates, part.coordinates);
       if (part.networkType !== undefined) current.lastType = part.networkType;
@@ -207,9 +207,9 @@ export function mapRoute(response: unknown, context: MapRouteContext): RouteResu
   if (parts === undefined) return failure('provider-error', 'Route response has a line without a floor or valid coordinates');
   const segments = toSegments(groupDrafts(parts), context);
   const first = segments[0];
-  const last = segments[segments.length - 1];
+  const last = segments.at(-1);
   const start = first?.coordinates[0];
-  const end = last?.coordinates[last.coordinates.length - 1];
+  const end = last?.coordinates.at(-1);
   if (first === undefined || last === undefined || start === undefined || end === undefined) {
     return failure('no-route', 'The server returned a route with no geometry');
   }

@@ -43,7 +43,7 @@ function headersOf(init: RequestInit | undefined): Record<string, string> {
 export function createFakeFetch(routes: Readonly<Record<string, FakeReply>>): FakeFetch {
   const calls: FakeCall[] = [];
   const fakeFetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
-    const url = String(input);
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     calls.push({ url, headers: headersOf(init) });
     if (init?.signal?.aborted === true) {
       return Promise.reject(new DOMException('The operation was aborted', 'AbortError'));

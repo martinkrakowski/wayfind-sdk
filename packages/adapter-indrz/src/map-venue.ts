@@ -96,7 +96,7 @@ function readRing(value: unknown): Ring | undefined {
     ring.push(position);
   }
   const first = ring[0];
-  const last = ring[ring.length - 1];
+  const last = ring.at(-1);
   if (first !== undefined && last !== undefined && (first[0] !== last[0] || first[1] !== last[1])) ring.push(first);
   return ring.length >= 4 ? ring : undefined;
 }

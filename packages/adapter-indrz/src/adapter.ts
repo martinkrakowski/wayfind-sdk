@@ -73,6 +73,7 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, work: (item: T
     while (!failed && next < items.length) {
       const index = next++;
       try {
+        // NOSONAR: sequential by design (each worker takes one item at a time; concurrency is the worker count)
         results[index] = await work(items[index] as T);
       } catch (error) {
         failed = true;
@@ -242,6 +243,7 @@ export function createIndrzAdapter(
     const accessible = request.accessible === true;
     const legs = [];
     for (let i = 1; i < stops.length; i++) {
+      // NOSONAR: sequential by design (legs are requested in order and stop at the first failure)
       const pair = await prepare(stops[i - 1] as Located, stops[i] as Located, signal);
       if (!Array.isArray(pair)) return pair as Failure;
       const [from, to] = pair as readonly [Located, Located];

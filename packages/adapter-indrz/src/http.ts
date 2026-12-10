@@ -24,8 +24,8 @@ export const isRecord = (value: unknown): value is Rec =>
 function trimSlashes(text: string, side: 'start' | 'end'): string {
   let from = 0;
   let to = text.length;
-  while (side === 'start' && from < to && text.charCodeAt(from) === 47) from++;
-  while (side === 'end' && to > from && text.charCodeAt(to - 1) === 47) to--;
+  while (side === 'start' && from < to && text.codePointAt(from) === 47) from++;
+  while (side === 'end' && to > from && text.codePointAt(to - 1) === 47) to--;
   return text.slice(from, to);
 }
 
@@ -127,6 +127,7 @@ export function createHttp(options: IndrzHttpOptions): IndrzHttp {
           throw new AdapterError('bad-response', `Pagination of ${path} did not end`);
         }
         seen.add(url);
+        // NOSONAR: sequential by design (each page's next link comes from the previous page)
         const body = await fetchBody(url, path, signal);
         const page = itemsOf(body);
         if (page === undefined) throw new AdapterError('bad-response', `Server body for ${path} was not a list`);
