@@ -1,7 +1,7 @@
 import { AdapterError, distanceM, parseVenue, validateVenue } from '@wayfind-sdk/core';
 import type { VenueCollection } from '@wayfind-sdk/core';
 import { describe, expect, it } from 'vitest';
-import { floorIdsOf, mapVenue, selectBuilding } from '../src/map-venue.js';
+import { mapVenue, selectBuilding } from '../src/map-venue.js';
 import { BASE_URL, fixtureJson } from './fake-fetch.js';
 
 const options = { baseUrl: BASE_URL };
@@ -123,7 +123,6 @@ describe('map-venue', () => {
       { id: 99, floor_num: 5, short_name: 'X', fk_building: 2 },
       { id: 'x', floor_num: 'y' },
     ];
-    expect(floorIdsOf(floors, '1')).toEqual(['11', '12']);
     const spaces = [
       [{ id: 1, floor_num: 1, geometry: { type: 'Polygon', coordinates: [] } }, 'junk', { id: 'nan' }],
       [],

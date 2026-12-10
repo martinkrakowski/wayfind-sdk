@@ -67,7 +67,7 @@ For every adapter it checks that `loadVenue` returns a venue with a level and th
 ## Implementations
 
 - **GeoJSON adapter** (`createGeoJsonAdapter` in core): no backend. Takes a parsed `Venue`, a raw collection, a URL or a loader function, and routes and searches on the client. See the README.
-- **INDRZ adapter** (`@wayfind-sdk/adapter-indrz`): venue, routing and search from an INDRZ server over HTTP. Unverified against a live server.
+- **INDRZ adapter** (`@wayfind-sdk/adapter-indrz`): venue, routing and search from an INDRZ server over HTTP. Tested against INDRZ backend 3.1.5; see `docs/indrz-staging.md`.
 
 Candidates with no code yet: Spatial Map, Anyplace and OpenIndoorMaps.
 

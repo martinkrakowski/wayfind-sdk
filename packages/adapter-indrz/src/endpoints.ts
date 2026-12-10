@@ -16,19 +16,12 @@ function plainPoint(endpoint: { x: number; y: number; floorNum: number }): strin
   return `${endpoint.x.toFixed(2)},${endpoint.y.toFixed(2)},${endpoint.floorNum}`;
 }
 
-/** True when the server has a URL form for this pair. A space to a bare point has none. */
-export function hasDirectForm(from: IndrzEndpoint, to: IndrzEndpoint): boolean {
-  return from.kind === to.kind || Math.abs(KIND_RANK[from.kind] - KIND_RANK[to.kind]) === 1;
-}
-
 /**
  * Path (relative to `api/v1/`) of the directions request for one pair.
- * @throws RangeError when the pair has no direct form; see `hasDirectForm`.
+ * Every pair of kinds has a form on the server, in the order space, poi, point; the `reversed=true`
+ * flag turns the route round when the caller's origin is the later kind.
  */
 export function directionsPath(from: IndrzEndpoint, to: IndrzEndpoint, accessible: boolean): string {
-  if (!hasDirectForm(from, to)) {
-    throw new RangeError(`No directions form for ${from.kind} to ${to.kind}`);
-  }
   const type = accessible ? 1 : 0;
   if (from.kind === 'xyz' && to.kind === 'xyz') {
     return `directions/${plainPoint(from)}&${plainPoint(to)}&${type}/`;
@@ -38,5 +31,6 @@ export function directionsPath(from: IndrzEndpoint, to: IndrzEndpoint, accessibl
   }
   const reversed = KIND_RANK[from.kind] > KIND_RANK[to.kind];
   const [first, second] = reversed ? [to, from] : [from, to];
-  return `directions/${reference(first)}&${reference(second)}&reversed=${reversed}&type=${type}/`;
+  // The server reads any `reversed=...` text, `false` included, as "reversed", so it is sent only when true.
+  return `directions/${reference(first)}&${reference(second)}${reversed ? '&reversed=true' : ''}&type=${type}/`;
 }

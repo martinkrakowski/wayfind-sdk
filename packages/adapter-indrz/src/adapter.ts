@@ -12,14 +12,14 @@ import type {
   Venue,
   WayfindAdapter,
 } from '@wayfind-sdk/core';
-import { directionsPath, hasDirectForm } from './endpoints.js';
+import { directionsPath } from './endpoints.js';
 import type { IndrzEndpoint } from './endpoints.js';
 import { createHttp } from './http.js';
 import type { IndrzHttp } from './http.js';
 import { mapRoute } from './map-route.js';
 import type { MapRouteContext } from './map-route.js';
 import { mapSearch } from './map-search.js';
-import { floorIdsOf, floorNumOfLevelId, idText, mapVenue, selectBuilding } from './map-venue.js';
+import { floorNumOfLevelId, idText, mapVenue, selectBuilding } from './map-venue.js';
 import { lngLatToMercator } from './projection.js';
 
 export interface IndrzAdapterOptions {
@@ -41,7 +41,6 @@ export interface IndrzAdapterOptions {
 
 type Failure = Extract<RouteResult, { ok: false }>;
 
-const VENUE_FETCH_CONCURRENCY = 4;
 const DEFAULT_WALKING_SPEED_MPS = 1.2;
 const CAPABILITIES: AdapterCapabilities = {
   accessibleRouting: true,
@@ -64,26 +63,6 @@ const failure = (reason: RouteFailureReason, message: string, endpoint?: string)
 const isFailure = (value: Located | Failure): value is Failure => 'ok' in value;
 
 // ---- Helpers ----
-
-async function mapLimit<T, R>(items: readonly T[], limit: number, work: (item: T) => Promise<R>): Promise<R[]> {
-  const results: R[] = Array.from({ length: items.length });
-  let next = 0;
-  let failed = false;
-  async function worker(): Promise<void> {
-    while (!failed && next < items.length) {
-      const index = next++;
-      try {
-        // NOSONAR: sequential by design (each worker takes one item at a time; concurrency is the worker count)
-        results[index] = await work(items[index] as T);
-      } catch (error) {
-        failed = true;
-        throw error;
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
-}
 
 /** Rejects with `aborted` when the caller's signal fires, without cancelling a shared promise. */
 function raceAbort<T>(work: Promise<T>, signal: AbortSignal | undefined): Promise<T> {
@@ -152,18 +131,6 @@ function locateAll(endpoints: readonly RouteEndpoint[]): Located[] | Failure {
   return out;
 }
 
-/** A space has no URL form next to a bare point, so it is asked for as the point `pointOf` gives. */
-function spaceAsPoint(venue: Venue, located: Located): Located | Failure {
-  const id = located.featureId;
-  const place = id === undefined ? undefined : venue.pointOf(id);
-  const floorNum = place === undefined ? undefined : floorNumOfLevelId(place.levelId);
-  if (place === undefined || floorNum === undefined) {
-    return failure('unknown-endpoint', 'The venue does not hold that space', id);
-  }
-  const [x, y] = lngLatToMercator(place.position);
-  return { ...located, endpoint: { kind: 'xyz', x, y, floorNum } };
-}
-
 // ---- Adapter ----
 
 export function createIndrzAdapter(
@@ -181,11 +148,13 @@ export function createIndrzAdapter(
     const buildings = await http.getList('buildings/');
     const building = selectBuilding(buildings, options);
     const floors = await http.getList(`buildings/${building.id}/floors/`);
-    const spaces = await mapLimit(floorIdsOf(floors, building.id), VENUE_FETCH_CONCURRENCY, (floorId) =>
-      http.getList(`buildings/${building.id}/floors/${floorId}/spaces/`),
-    );
-    const pois = await http.getList('poi/');
-    const collection = mapVenue({ buildings, floors, spaces, pois }, options);
+    // Spaces have no per-floor or per-building path on the server: one list holds every space.
+    const [spaces, categories, pois] = await Promise.all([
+      http.getList('space/'),
+      http.getList('poi/category/'),
+      http.getList('poi/'),
+    ]);
+    const collection = mapVenue({ buildings, floors, spaces: [spaces], categories, pois }, options);
     try {
       return parseVenue(collection);
     } catch (error) {
@@ -228,15 +197,6 @@ export function createIndrzAdapter(
     return failure('no-accessible-route', 'A route exists, but not a step-free one');
   }
 
-  async function prepare(from: Located, to: Located, signal?: AbortSignal): Promise<readonly [Located, Located] | Failure> {
-    if (hasDirectForm(from.endpoint, to.endpoint)) return [from, to];
-    const venue = await raceAbort(loadVenue(), signal);
-    const a = from.endpoint.kind === 'space' ? spaceAsPoint(venue, from) : from;
-    const b = to.endpoint.kind === 'space' ? spaceAsPoint(venue, to) : to;
-    if (isFailure(a)) return a;
-    return isFailure(b) ? b : [a, b];
-  }
-
   async function routeAll(request: RouteRequest, signal?: AbortSignal): Promise<RouteResult> {
     const stops = locateAll([request.origin, ...(request.via ?? []), request.destination]);
     if (!Array.isArray(stops)) return stops;
@@ -244,17 +204,14 @@ export function createIndrzAdapter(
     const legs = [];
     for (let i = 1; i < stops.length; i++) {
       // NOSONAR: sequential by design (legs are requested in order and stop at the first failure)
-      const pair = await prepare(stops[i - 1] as Located, stops[i] as Located, signal);
-      if (!Array.isArray(pair)) return pair as Failure;
-      const [from, to] = pair as readonly [Located, Located];
-      const result = await routeLeg(from, to, accessible, i - 1, signal);
+      const result = await routeLeg(stops[i - 1] as Located, stops[i] as Located, accessible, i - 1, signal);
       if (!result.ok) return result;
       legs.push(...result.route.legs);
     }
     const distanceM = legs.reduce((sum, l) => sum + l.distanceM, 0);
     const durationS = legs.reduce((sum, l) => sum + l.durationS, 0);
     const levelIds = legs.flatMap((l) => l.segments.map((s) => s.levelId)).filter((id, i, all) => all.indexOf(id) === i);
-    return { ok: true, route: { legs, distanceM, durationS, stepFree: accessible, levelIds } };
+    return { ok: true, route: { legs, distanceM, durationS, stepFree: accessible && legs.every((l) => l.stepFree), levelIds } };
   }
 
   return {

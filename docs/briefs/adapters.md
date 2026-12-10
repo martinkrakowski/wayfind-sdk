@@ -173,7 +173,7 @@ npm run check
 
 **Package.** `@wayfind-sdk/adapter-indrz`. Do not use an `@indrz` scope or imply affiliation; the README says "an independent adapter for INDRZ servers".
 
-**Licence position.** INDRZ is copyleft (its docs repository states GPL-3.0; confirm the backend's licence file before release). This package:
+**Licence position.** The brief assumed copyleft; backend 3.1.5 is under the Fair Core License 1.0 (see `docs/indrz-staging.md`). This package:
 - talks to an INDRZ server over HTTP only;
 - contains no INDRZ source, schema dumps or copied documentation;
 - has field names and URL shapes written from observation of the public API surface.

@@ -2,7 +2,8 @@
 // Records INDRZ responses into ./recorded for a reviewer to compare with the adapter's assumptions.
 //   INDRZ_BASE_URL=https://your-instance [INDRZ_TOKEN=...] node record-fixtures.mjs
 // Optional queries, read from recorded/queries.json (a fixed path; no CLI arguments are accepted):
-//   { "buildingId": 1, "floorId": 2, "spaceIds": [1, 2], "poiIds": [3, 4], "searchTerm": "books" }
+//   { "buildingId": 1, "spaceIds": [1, 2], "poiIds": [3, 4], "searchTerm": "books", "xyz": [[x, y, floor], [x, y, floor]] }
+// Paged lists (spaces, POIs) are followed to the end and saved as <name>.json, <name>-page-2.json, ...
 // The token is sent as a header only and is never written to disk or printed.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
@@ -56,20 +57,28 @@ function requireInteger(value, name) {
 }
 const integers = (list, name) => (list ?? []).map((v) => requireInteger(v, name));
 const building = requireInteger(queries.buildingId ?? 1, 'buildingId');
-const floor = requireInteger(queries.floorId ?? 1, 'floorId');
 const [spaceA = 1, spaceB = 2] = integers(queries.spaceIds, 'spaceIds');
 const [poiA = 1, poiB = 2] = integers(queries.poiIds, 'poiIds');
+
+const [startXyz = [0, 0, 0], endXyz = [0, 0, 0]] = queries.xyz ?? [];
+const point = (xyz) => `${Number(xyz[0]).toFixed(2)},${Number(xyz[1]).toFixed(2)},${requireInteger(xyz[2], 'xyz floor')}`;
+const paged = ['space.json', 'poi.json'];
 
 const requests = {
   'buildings.json': 'buildings/',
   'floors.json': `buildings/${building}/floors/`,
-  'spaces-floor.json': `buildings/${building}/floors/${floor}/spaces/`,
+  'space.json': 'space/',
   'poi.json': 'poi/',
   'poi-category.json': 'poi/category/',
   'search.json': `search/${encodeURIComponent(queries.searchTerm ?? 'a')}/`,
   'route-space-space.json': `directions/space=${spaceA}&space=${spaceB}&type=0/`,
   'route-space-space-accessible.json': `directions/space=${spaceA}&space=${spaceB}&type=1/`,
   'route-poi-poi.json': `directions/poi=${poiA}&poi=${poiB}&type=0/`,
+  'route-space-poi.json': `directions/space=${spaceA}&poi=${poiB}&type=0/`,
+  'route-poi-space.json': `directions/space=${spaceA}&poi=${poiB}&reversed=true&type=0/`,
+  'route-space-xyz.json': `directions/space=${spaceA}&xyz=${point(endXyz)}.0&type=0/`,
+  'route-xyz-xyz.json': `directions/${point(startXyz)}&${point(endXyz)}&0/`,
+  'route-error-no-space.json': `directions/space=${spaceA}&space=9999999&type=0/`,
 };
 
 const headers = { Accept: 'application/json' };
@@ -92,7 +101,24 @@ const lines = await Promise.all(
       // Keep the raw text; the keys column says it was not JSON.
     }
     await writeFile(join(outDir, file), text);
-    return `${response.status} ${path} -> ${file}: ${keys}`;
+    const extra = paged.includes(file) ? await followPages(file, text) : [];
+    return [`${response.status} ${path} -> ${file}: ${keys}`, ...extra];
   }),
 );
-for (const line of lines) console.log(line);
+for (const line of lines.flat()) console.log(line);
+
+/** Saves pages 2.. of a paged list, following `next` on the configured origin only. */
+async function followPages(file, firstText) {
+  const out = [];
+  let body = JSON.parse(firstText);
+  for (let page = 2; typeof body.next === 'string' && body.next !== '' && page <= 50; page += 1) {
+    const next = new URL(body.next, apiRoot);
+    const response = await fetch(new URL(`${next.pathname}${next.search}`, apiRoot.origin), { headers });
+    const text = await response.text();
+    const name = file.replace('.json', `-page-${page}.json`);
+    await writeFile(join(outDir, name), text);
+    out.push(`${response.status} page ${page} of ${file} -> ${name}`);
+    body = JSON.parse(text);
+  }
+  return out;
+}

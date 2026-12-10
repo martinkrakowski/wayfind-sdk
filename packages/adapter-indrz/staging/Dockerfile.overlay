@@ -1,0 +1,2 @@
+FROM indrz-staging/api:3769233
+RUN uv pip install --python /opt/venv/bin/python --no-cache sentry-sdk==2.19.2

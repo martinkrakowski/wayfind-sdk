@@ -13,3 +13,7 @@ These files were written by hand (and generated from the Harbour Mall fixture ve
 | `route-*.json` | route responses and the two error bodies |
 
 When a recorded set replaces a file (see `scripts/record-fixtures.mjs`), keep its name, and add a test tied to it for each "verify against a live instance" item in `docs/briefs/adapters.md`. Commit recorded files only from a server whose data you may publish.
+
+## `recorded/`
+
+Responses recorded from a staging INDRZ server (backend 3.1.5, commit `3769233`) holding the Greenfield Commons fixture on levels L1 and L2, by `scripts/record-fixtures.mjs`. The venue is invented and CC0, so the data is publishable; the token is never written. Ids are the server's (space 9 is on level 0, space 55 on level 1). `test/recorded.test.ts` replays them. Paged lists keep their `next` links as recorded (a tunnel address); the adapter maps a `next` link onto the configured origin.
