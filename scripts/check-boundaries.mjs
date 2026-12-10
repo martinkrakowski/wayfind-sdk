@@ -29,23 +29,54 @@ function forbidRendering(spec, pkg) {
     : undefined;
 }
 
-/** Extracts import and re-export specifiers from TypeScript source. */
+function stripComments(text) {
+  let out = '';
+  let pos = 0;
+  for (;;) {
+    const start = text.indexOf('/*', pos);
+    if (start === -1) break;
+    const end = text.indexOf('*/', start + 2);
+    const stop = end === -1 ? text.length : end + 2;
+    out += text.slice(pos, start) + text.slice(start, stop).replace(/[^\n]/g, ' ');
+    pos = stop;
+  }
+  out += text.slice(pos);
+  return out.split('\n').map((l) => (l.trimStart().startsWith('//') ? '' : l)).join('\n');
+}
+
+/** Extracts import and re-export specifiers from TypeScript source (linear scan, no backtracking). */
 export function extractImports(text) {
+  const source = stripComments(text);
   const found = [];
-  const stripped = text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).split('\n');
-  const statement = /(?:^|[;\s}])(import|export)\s+(type\s+)?([^'";]*?)\s*from\s*['"]([^'"]+)['"]|(?:^|[;\s}])import\s*['"]([^'"]+)['"]|\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/gm;
-  const joined = stripped.map((l) => l.replace(/^\s*\/\/.*$/, '')).join('\n');
-  for (const m of joined.matchAll(statement)) {
-    const index = m.index ?? 0;
-    const line = joined.slice(0, index).split('\n').length + (m[0].startsWith('\n') ? 1 : 0);
-    if (m[4] !== undefined) {
-      const clause = m[3] ?? '';
-      const named = clause.match(/^\{([\s\S]*)\}$/);
-      const allInline = named !== null && named[1].split(',').map((s) => s.trim()).filter(Boolean).every((s) => s.startsWith('type '));
-      found.push({ spec: m[4], typeOnly: Boolean(m[2]) || allInline, line });
-    } else {
-      found.push({ spec: m[5] ?? m[6], typeOnly: false, line });
+  const keyword = /\b(?:import|export)\b/g;
+  for (const m of source.matchAll(keyword)) {
+    const from = (m.index ?? 0) + m[0].length;
+    const quoteAt = source.slice(from).search(/['"]/);
+    if (quoteAt === -1) continue;
+    const open = from + quoteAt;
+    const close = source.indexOf(source[open], open + 1);
+    if (close === -1) continue;
+    const spec = source.slice(open + 1, close);
+    let clause = source.slice(from, open).trim();
+    const line = source.slice(0, m.index).split('\n').length;
+    if (m[0] === 'import' && clause === '') {
+      found.push({ spec, typeOnly: false, line }); // side-effect import
+      continue;
     }
+    if (m[0] === 'import' && clause === '(') {
+      found.push({ spec, typeOnly: false, line }); // dynamic import
+      continue;
+    }
+    if (!clause.endsWith('from')) continue;
+    clause = clause.slice(0, -4).trim();
+    let typeOnly = false;
+    if (clause.startsWith('type ') || clause.startsWith('type{')) {
+      typeOnly = true;
+    } else if (clause.startsWith('{') && clause.endsWith('}')) {
+      const names = clause.slice(1, -1).split(',').map((n) => n.trim()).filter(Boolean);
+      typeOnly = names.length > 0 && names.every((n) => n.startsWith('type '));
+    }
+    found.push({ spec, typeOnly, line });
   }
   return found;
 }

@@ -1,8 +1,8 @@
 import type { LineString, MultiPolygon, Point, Polygon } from 'geojson';
 
 export type LngLat = readonly [lng: number, lat: number];
-export type FeatureId = string;
-export type LevelId = string;
+export type FeatureId = string; // NOSONAR: named ID aliases are part of the public contract
+export type LevelId = string; // NOSONAR: named ID aliases are part of the public contract
 /** A plain string, or a map of BCP 47 locale tag to string. */
 export type LocalizedString = string | { readonly [locale: string]: string };
 export interface VenuePoint { readonly position: LngLat; readonly levelId: LevelId }

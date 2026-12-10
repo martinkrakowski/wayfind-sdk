@@ -7,7 +7,7 @@
 //   WAYFIND_FORBIDDEN_TERMS=a,b node scripts/check-forbidden-terms.mjs add
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,6 +48,10 @@ export function scanText(text, denylist) {
   return hits;
 }
 
+// Resolve git once to an absolute path so no PATH lookup happens when spawning.
+const GIT = process.env.GIT_BIN ?? ['/usr/bin/git', '/usr/local/bin/git', '/opt/homebrew/bin/git'].find((p) => existsSync(p));
+if (!GIT) throw new Error('git not found; set GIT_BIN to its absolute path.');
+
 function loadDenylist() {
   return JSON.parse(readFileSync(DENYLIST_PATH, 'utf8'));
 }
@@ -78,7 +82,7 @@ function isBinary(buffer) {
 }
 
 function scanFiles(denylist) {
-  const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
+  const files = execFileSync(GIT, ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean);
   let failures = 0;
   for (const file of files) {
     let buffer;
@@ -97,7 +101,7 @@ function scanFiles(denylist) {
 }
 
 function scanGitLog(denylist, range) {
-  const out = execFileSync('git', ['log', '--format=%H%x00%B%x01', range], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  const out = execFileSync(GIT, ['log', '--format=%H%x00%B%x01', range], { encoding: 'utf8', maxBuffer: 1 << 28 });
   let failures = 0;
   for (const entry of out.split('\x01')) {
     const [sha, body = ''] = entry.replace(/^\n/, '').split('\0');
