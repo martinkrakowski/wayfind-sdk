@@ -4,7 +4,8 @@ import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core
 import { buildRenderGeometry, withRenderGeometry } from '@wayfind-sdk/core/render-geometry';
 import type { Route, Venue } from '@wayfind-sdk/core';
 import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
-import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRouteController, destinationMarker, labelFontFaces, stepMarker } from '@wayfind-sdk/maplibre';
+import type { ThreeHandle, ThreeMapHost } from '@wayfind-sdk/maplibre/three';
+import { attachCamera, attachVenue, BLANK_STYLE, lightTheme, cartographyMapOptions, createRouteController, destinationMarker, labelFontFaces, stepMarker } from '@wayfind-sdk/maplibre';
 import { createFloorController } from '@wayfind-sdk/maplibre/floors';
 import type { FloorController } from '@wayfind-sdk/maplibre/floors';
 import type { CameraDirector, RouteController } from '@wayfind-sdk/maplibre';
@@ -43,6 +44,10 @@ export interface HarnessApi {
   /** RGBA of one CSS pixel of the map canvas. Needs the harness's preserved drawing buffer. */
   sample(x: number, y: number): [number, number, number, number];
   scenes: typeof SCENES;
+  /** The optional three.js layer, when the page was opened with `?three=1`; null otherwise. */
+  three: ThreeHandle | null;
+  /** The light theme's route colours, for browser checks that look for them in the canvas. */
+  routeColours: { line: string; walked: string };
 }
 
 declare global {
@@ -128,6 +133,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     qualityHandle = quality === undefined ? null : createQuality(attached, quality);
     return attached;
   };
+  // `?three=1` turns on the optional three.js layer. The entry is imported only then, so the default harness never loads it.
+  const three: ThreeHandle | null = params.get('three') === '1' ? (await import('@wayfind-sdk/maplibre/three')).enableThree(map as unknown as ThreeMapHost, { connectors: false }) : null;
   let controller = attach();
   let route = createRouteController(controller, { reducedMotion: true });
   let floors: FloorController | null = null;
@@ -171,6 +178,7 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     const wanted = scene.route;
     if (!wanted) {
       route.clearRoute();
+      three?.clearRoute();
       api.currentRoute = null;
       return;
     }
@@ -179,6 +187,7 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     if (!result.ok) throw new Error(`Scene ${scene.id}: ${result.message}`);
     api.currentRoute = result.route;
     route.showRoute(result.route, { progress: progress ?? 0 });
+    three?.setRoute(result.route, { progress: progress ?? 0 });
   };
 
   let camera = attachCamera(controller, { map });
@@ -272,6 +281,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
       return [r, g, b, a];
     },
     scenes: SCENES,
+    three,
+    routeColours: { line: lightTheme.color.route.line, walked: lightTheme.color.route.walked },
   };
   window.__wayfind = api;
   const sceneId = params.get('scene');
