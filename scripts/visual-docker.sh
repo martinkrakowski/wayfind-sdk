@@ -13,7 +13,7 @@ VOLUME="${WAYFIND_VISUAL_VOLUME:-wayfind-visual-node-modules}"
 docker build -q --platform "$PLATFORM" -t "$IMAGE" -f tests/visual/Dockerfile tests/visual >/dev/null
 # CI sets WAYFIND_VISUAL_NPM_CACHE to a host folder so the container's npm download cache survives between runs.
 CACHE_ARGS=()
-if [ -n "${WAYFIND_VISUAL_NPM_CACHE:-}" ]; then
+if [[ -n "${WAYFIND_VISUAL_NPM_CACHE:-}" ]]; then
   mkdir -p "$WAYFIND_VISUAL_NPM_CACHE"
   CACHE_ARGS=(-v "$WAYFIND_VISUAL_NPM_CACHE":/home/pwuser/.npm)
 fi

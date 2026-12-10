@@ -30,11 +30,13 @@ jobs:
           key: visual-npm-${{ hashFiles('package-lock.json') }}
           restore-keys: visual-npm-
 
-      # The bind-mounted workspace belongs to the runner user; the container's unprivileged user must write to it.
-      - name: Make the workspace writable for the container user
+      # The bind-mounted workspace belongs to the runner user, and the container runs as the image's unprivileged user
+      # (uid 1000). Hand it over to that uid rather than opening it to everyone; .git stays with the runner so the
+      # checkout cleanup can still write to it.
+      - name: Hand the workspace to the container user
         run: |
           mkdir -p .wayfind-visual-npm
-          chmod -R a+rwX .
+          sudo find . -mindepth 1 -maxdepth 1 ! -name .git -exec chown -R 1000:1000 {} +
 
       - name: Run the visual suite in the pinned container
         env:

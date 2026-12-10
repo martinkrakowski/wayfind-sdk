@@ -26,14 +26,17 @@ export async function threeImports(entry, externals = []) {
 }
 
 export async function run(print = console.log) {
-  let failed = false;
-  for (const name of DEFAULT_ENTRIES) {
-    const { entry, externals } = ENTRIES[name];
-    const found = await threeImports(entry, externals);
-    print(`${name.padEnd(10)} ${found.length === 0 ? 'no three' : `IMPORTS ${[...new Set(found)].join(', ')}`}`);
-    if (found.length > 0) failed = true;
+  const results = await Promise.all(
+    DEFAULT_ENTRIES.map(async (name) => {
+      const { entry, externals } = ENTRIES[name];
+      return { name, found: [...new Set(await threeImports(entry, externals))] };
+    }),
+  );
+  for (const { name, found } of results) {
+    const verdict = found.length === 0 ? 'no three' : 'IMPORTS ' + found.join(', ');
+    print(`${name.padEnd(10)} ${verdict}`);
   }
-  return failed ? 1 : 0;
+  return results.some(({ found }) => found.length > 0) ? 1 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
