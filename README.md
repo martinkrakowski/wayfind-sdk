@@ -12,14 +12,14 @@ The core is backend-agnostic: venue data and routing sit behind an adapter inter
 
 | Project | License | Key strengths | Notes / maturity |
 |---|---|---|---|
-| [INDRZ](https://github.com/indrz/indrz-be) | GPL-3.0 | Full indoor wayfinding platform; room-to-room routing (including accessibility); multi-floor; search; Django + PostGIS/pgRouting backend, Vue frontend | Mature for campuses and universities. Self-hostable. Repos: `indrz/indrz-be`, `indrz/indrz-fe`. **Reference backend.** |
+| [INDRZ](https://github.com/indrz/indrz-be) | Copyleft (GPL-3.0 per its docs; confirm the backend licence) | Full indoor wayfinding platform; room-to-room routing (including accessibility); multi-floor; search; Django + PostGIS/pgRouting backend, Vue frontend | Mature for campuses and universities. Self-hostable. Repos: `indrz/indrz-be`, `indrz/indrz-fe`. **Reference backend.** |
 | [Spatial Map](https://spatialmap.io/open-source) | MIT | Self-hosted indoor maps and 3D digital twins; PDF/DWG floor-plan import; multi-floor; live sensor and RFID overlays; browser-based | Modern option for facilities. Docker Compose deployment. |
 | [Anyplace](https://github.com/dmsl/anyplace) | MIT | Indoor localization (Wi-Fi fingerprinting + IMU), navigation and search; server and clients | Established academic project (University of Cyprus). Suited to positioning. |
 | [OpenIndoorMaps](https://github.com/openindoormaps/openindoormaps) | Apache-2.0 | Self-hostable web indoor navigation; multi-floor; POI search; OSM/MapLibre-based | Early stage (pre-alpha/demo). Lightweight and customizable. |
 
 Descriptions summarise each project's own materials; check them for current status.
 
-**Licensing.** wayfind-sdk is MIT. It talks to INDRZ only over its HTTP API and includes no INDRZ code, so the GPL-3.0 terms of INDRZ apply to an INDRZ server you run, not to applications built with this SDK. If you modify and host INDRZ, its license applies to that work.
+**Licensing.** wayfind-sdk is MIT. It talks to INDRZ only over its HTTP API and includes no INDRZ code, so the copyleft terms of INDRZ apply to an INDRZ server you run, not to applications built with this SDK. If you modify and host INDRZ, its license applies to that work.
 
 ## License
 
