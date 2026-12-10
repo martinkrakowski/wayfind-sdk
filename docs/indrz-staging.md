@@ -27,6 +27,12 @@ Everything below talks to the server over HTTP or runs it unmodified in containe
 
 nginx passes only `/api/v1/` `buildings`, `floor`, `space`, `poi`, `search` and `directions`, and only `GET`, `HEAD` and `OPTIONS`. Everything else answers 404 or 405, the Django admin included. Every API request needs the token. The INDRZ frontend and GeoServer are not run.
 
+## Image and deployment (GitOps)
+
+The API image is built by `.github/workflows/build-image.yml`: it fetches the pinned upstream commit, builds the upstream Dockerfile, adds `Dockerfile.overlay` and pushes `ghcr.io/martinkrakowski/indrz-staging-api` (amd64) by digest. A push to `main` that touches `packages/adapter-indrz/staging/` or the workflow scans the image, writes an SBOM and signs it keyless; pull requests and manual runs build and scan only (a manual run is never signed, because the cluster's signature policy accepts only a `push` run on `main`). The run's job summary prints the digest.
+
+The cluster takes the image through a pull request to `martinkrakowski/platform` that pins that digest in `apps/staging/indrz`; Flux applies it. Nothing deploys from CI. The manifests there replace the hand-applied ones in `k8s/` below (kept as the reference for the first start); the secret `indrz-env` is still created on the host by `mk-secrets.sh` and is not in either repository. To move to another upstream commit, change `INDRZ_COMMIT` in the workflow, the `FROM` line of `Dockerfile.overlay` and this document together.
+
 ## Files
 
 `packages/adapter-indrz/staging/k8s/` holds the manifests (no secret values):
@@ -54,9 +60,9 @@ bash k8s/mk-secrets.sh
 kubectl apply -f k8s/10-db.yaml && kubectl -n indrz-staging rollout status deploy/db
 ```
 
-### Build the image
+### Build the image (hand-built path, before the pipeline)
 
-The node cannot pull a private image from an external registry without credentials, so the image goes to the namespace's registry, reached on the node's loopback through its NodePort:
+With the pipeline in place the node pulls the signed image from GHCR and none of this is needed. The node cannot pull a private image from an external registry without credentials, so the image goes to the namespace's registry, reached on the node's loopback through its NodePort:
 
 ```sh
 PORT=$(kubectl -n indrz-staging get svc registry -o jsonpath='{.spec.ports[0].nodePort}')   # 31939 here
