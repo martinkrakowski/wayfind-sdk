@@ -1,0 +1,54 @@
+name: Visual
+
+# Runs the visual suite inside the pinned Playwright container (tests/visual/Dockerfile), the only place goldens are
+# compared. Not a required check: the repository owner decides that in branch protection.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # The container's npm download cache. The key follows the lockfile, so a dependency change refreshes it.
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: .wayfind-visual-npm
+          key: visual-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: visual-npm-
+
+      # The bind-mounted workspace belongs to the runner user; the container's unprivileged user must write to it.
+      - name: Make the workspace writable for the container user
+        run: |
+          mkdir -p .wayfind-visual-npm
+          chmod -R a+rwX .
+
+      - name: Run the visual suite in the pinned container
+        env:
+          WAYFIND_VISUAL_NPM_CACHE: ${{ github.workspace }}/.wayfind-visual-npm
+        run: bash scripts/visual-docker.sh --reporter=list,html
+
+      # On failure the reports hold the expected, actual and diff image of every failing golden.
+      - name: Upload diffs and report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: |
+            tests/visual/test-results/
+            playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
