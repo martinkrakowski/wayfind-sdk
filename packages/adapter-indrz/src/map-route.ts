@@ -32,6 +32,18 @@ export interface MapRouteContext {
   readonly routeGeometryCrs?: SourceCrs;
 }
 
+/**
+ * What each `network_type` value means on the server, from its routing model: 1 stairs, 2 elevator,
+ * 3 ramp, 5 escalator. The values 11, 22, 33 and 55 mean the same without a floor change. A caller's
+ * `networkTypeMap` wins over these.
+ */
+const DEFAULT_NETWORK_TYPES: Readonly<Record<string, ConnectorType>> = {
+  '1': 'stairs',
+  '2': 'elevator',
+  '3': 'ramp',
+  '5': 'escalator',
+};
+
 /** Field names that may carry the server's walk time, in seconds. Verify against a live instance. */
 const WALK_TIME_FIELDS = ['walk_time', 'route_time'] as const;
 const MAX_MESSAGE_CHARS = 200;
@@ -117,6 +129,32 @@ function readPart(feature: unknown, crs: SourceCrs): Part | 'invalid' | undefine
   return type === undefined ? { floor, coordinates } : { floor, coordinates, networkType: type };
 }
 
+const gap = (a: LngLat, b: LngLat): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/**
+ * The server returns route features in travel order but draws each one as it is stored, so a line
+ * walked backwards comes out reversed. Turns every line to meet the one before it; the first is
+ * turned to meet the second.
+ */
+function orient(parts: readonly Part[]): Part[] {
+  const out: Part[] = [];
+  parts.forEach((part, index) => {
+    const head = part.coordinates[0] as LngLat;
+    const tail = part.coordinates.at(-1) as LngLat;
+    const before = out.at(-1)?.coordinates.at(-1);
+    const after = parts[index + 1]?.coordinates;
+    let reverse = false;
+    if (before !== undefined) {
+      reverse = gap(head, before) > gap(tail, before);
+    } else if (after !== undefined) {
+      const near = (p: LngLat): number => Math.min(gap(p, after[0] as LngLat), gap(p, after.at(-1) as LngLat));
+      reverse = near(head) < near(tail);
+    }
+    out.push(reverse ? { ...part, coordinates: [...part.coordinates].reverse() } : part);
+  });
+  return out;
+}
+
 function readParts(features: readonly unknown[], crs: SourceCrs): Part[] | undefined {
   const parts: Part[] = [];
   for (const feature of features) {
@@ -124,7 +162,7 @@ function readParts(features: readonly unknown[], crs: SourceCrs): Part[] | undef
     if (part === 'invalid') return undefined;
     if (part !== undefined && part.coordinates.length > 0) parts.push(part);
   }
-  return parts;
+  return orient(parts);
 }
 
 // ---- Segments ----
@@ -147,9 +185,9 @@ function groupDrafts(parts: readonly Part[]): Draft[] {
 }
 
 function hopType(from: Draft, to: Draft, context: MapRouteContext): ConnectorType {
-  const map = context.networkTypeMap;
+  const map = { ...DEFAULT_NETWORK_TYPES, ...context.networkTypeMap };
   for (const candidate of [from.lastType, to.firstType]) {
-    if (map !== undefined && candidate !== undefined && Object.hasOwn(map, candidate)) {
+    if (candidate !== undefined && Object.hasOwn(map, candidate)) {
       const mapped = map[candidate];
       if (mapped !== undefined) return mapped;
     }
@@ -215,14 +253,16 @@ export function mapRoute(response: unknown, context: MapRouteContext): RouteResu
   }
   const distanceM = segments.reduce((sum, s) => sum + s.distanceM, 0);
   const durationS = serverWalkTimeS(response) ?? distanceM / context.walkingSpeedMps;
+  // The server's step-free option leaves out stairs only, so an escalator can still be on the route.
+  const stepFree = context.accessible && !segments.some((s) => s.exitVia?.type === 'stairs' || s.exitVia?.type === 'escalator');
   const leg = {
     origin: resolved(context.origin, first.levelId, start),
     destination: resolved(context.destination, last.levelId, end),
     segments,
     distanceM,
     durationS,
-    stepFree: context.accessible,
+    stepFree,
   };
   const levelIds = segments.map((s) => s.levelId).filter((id, i, all) => all.indexOf(id) === i);
-  return { ok: true, route: { legs: [leg], distanceM, durationS, stepFree: context.accessible, levelIds } };
+  return { ok: true, route: { legs: [leg], distanceM, durationS, stepFree, levelIds } };
 }

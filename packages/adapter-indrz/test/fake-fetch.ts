@@ -72,7 +72,7 @@ export function createFakeFetch(routes: Readonly<Record<string, FakeReply>>): Fa
 export const VENUE_ROUTES: Readonly<Record<string, FakeReply>> = {
   'buildings/': 'buildings.json',
   'buildings/1/floors/': 'floors.json',
-  'buildings/1/floors/11/spaces/': 'spaces-floor-1.json',
-  'buildings/1/floors/12/spaces/': 'spaces-floor-2.json',
+  'space/': 'spaces-all.json',
+  'poi/category/': 'poi-category.json',
   'poi/': 'poi.json',
 };

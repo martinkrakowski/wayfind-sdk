@@ -6,7 +6,8 @@ import { firstText, idText } from './map-venue.js';
 
 /**
  * The venue id a search hit points at. The hit shape is an assumption to verify against a live
- * instance: `poi_id` or `space_id`, else `id` with a `type` or `kind` of "poi" or "space".
+ * instance: `poi_id` or `space_id`, else `id` with a `type`, `kind` or `src_icon` of "poi" or "space"
+ * (the live server sends `src_icon`).
  */
 function hitId(hit: Rec): string | undefined {
   const poi = idText(hit.poi_id);
@@ -14,7 +15,7 @@ function hitId(hit: Rec): string | undefined {
   const space = idText(hit.space_id);
   if (space !== undefined) return `space:${space}`;
   const id = idText(hit.id);
-  const type = firstText(hit, ['type', 'kind'])?.toLowerCase();
+  const type = firstText(hit, ['type', 'kind', 'src_icon'])?.toLowerCase();
   return id !== undefined && (type === 'poi' || type === 'space') ? `${type}:${id}` : undefined;
 }
 

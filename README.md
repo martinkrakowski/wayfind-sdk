@@ -132,7 +132,7 @@ import { createIndrzAdapter } from '@wayfind-sdk/adapter-indrz';
 const adapter = createIndrzAdapter({ baseUrl: 'https://maps.example.org', token: 'read-only-token', buildingId: 1 });
 ```
 
-An independent adapter for INDRZ servers: venue (levels, spaces, POIs), routing per floor and search over HTTP. **It is unverified against a live server**: it was written from the public API surface and tested against synthetic fixtures. The assumptions to check are listed in [packages/adapter-indrz/README.md](packages/adapter-indrz/README.md).
+An independent adapter for INDRZ servers: venue (levels, spaces, POIs), routing per floor and search over HTTP. **Tested against INDRZ backend 3.1.5** on a private staging server holding an invented two-level venue; what held and what had to change is in [packages/adapter-indrz/README.md](packages/adapter-indrz/README.md), and the server's setup in [docs/indrz-staging.md](docs/indrz-staging.md).
 
 ## Packages
 
@@ -162,14 +162,14 @@ The core is backend-agnostic: venue data and routing sit behind an adapter inter
 
 | Project | License | Key strengths | Notes / maturity |
 |---|---|---|---|
-| [INDRZ](https://github.com/indrz/indrz-be) | Copyleft (GPL-3.0 per its docs; confirm the backend licence) | Full indoor wayfinding platform; room-to-room routing (including accessibility); multi-floor; search; Django + PostGIS/pgRouting backend, Vue frontend | Mature for campuses and universities. Self-hostable. Repos: `indrz/indrz-be`, `indrz/indrz-fe`. **Reference backend.** |
+| [INDRZ](https://github.com/indrz/indrz-be) | Fair Core License 1.0 with an Apache-2.0 future licence (backend 3.1.5); source-available, not copyleft | Full indoor wayfinding platform; room-to-room routing (including accessibility); multi-floor; search; Django + PostGIS/pgRouting backend, Vue frontend | Mature for campuses and universities. Self-hostable. Repos: `indrz/indrz-be`, `indrz/indrz-fe`. **Reference backend.** |
 | [Spatial Map](https://spatialmap.io/open-source) | MIT | Self-hosted indoor maps and 3D digital twins; PDF/DWG floor-plan import; multi-floor; live sensor and RFID overlays; browser-based | Modern option for facilities. Docker Compose deployment. |
 | [Anyplace](https://github.com/dmsl/anyplace) | MIT | Indoor localization (Wi-Fi fingerprinting + IMU), navigation and search; server and clients | Established academic project (University of Cyprus). Suited to positioning. |
 | [OpenIndoorMaps](https://github.com/openindoormaps/openindoormaps) | Apache-2.0 | Self-hostable web indoor navigation; multi-floor; POI search; OSM/MapLibre-based | Early stage (pre-alpha/demo). Lightweight and customizable. |
 
 Descriptions summarise each project's own materials; check them for current status.
 
-**Licensing.** wayfind-sdk is MIT. It talks to INDRZ only over its HTTP API and includes no INDRZ code, so the copyleft terms of INDRZ apply to an INDRZ server you run, not to applications built with this SDK. If you modify and host INDRZ, its license applies to that work.
+**Licensing.** wayfind-sdk is MIT. It talks to INDRZ only over its HTTP API and includes no INDRZ code, so INDRZ's licence applies to an INDRZ server you run, not to applications built with this SDK. That licence forbids offering INDRZ as a competing commercial product or service, so read it before you host a server for others.
 
 ## License
 

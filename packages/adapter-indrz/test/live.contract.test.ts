@@ -30,6 +30,31 @@ describe.skipIf(baseUrl === undefined || baseUrl === '')('live contract: INDRZ s
     expect(['ok', 'no-route']).toContain(result.ok ? 'ok' : result.reason);
   });
 
+  it('routes between levels, and does not call a route with stairs or an escalator step-free', async () => {
+    const live = adapter();
+    const venue = await live.loadVenue();
+    const upper = venue.spaces.find((s) => s.levelId !== venue.levels[0]?.id);
+    const lower = venue.spaces.find((s) => s.levelId === venue.levels[0]?.id);
+    if (upper === undefined || lower === undefined) return;
+    for (const accessible of [false, true]) {
+      const result = await live.route({ origin: lower.id, destination: upper.id, accessible });
+      if (!result.ok) continue;
+      expect(result.route.levelIds.length).toBeGreaterThan(1);
+      const hops = result.route.legs.flatMap((l) => l.segments.map((s) => s.exitVia?.type));
+      if (hops.includes('stairs') || hops.includes('escalator')) expect(result.route.stepFree).toBe(false);
+    }
+  });
+
+  it('routes between two POIs in the direction asked', async () => {
+    const live = adapter();
+    const venue = await live.loadVenue();
+    const [a, b] = venue.pois.filter((p, i, all) => p.levelId !== all[0]?.levelId || i === 0);
+    if (a === undefined || b === undefined) return;
+    const result = await live.route({ origin: a.id, destination: b.id });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.route.legs[0]?.segments[0]?.levelId).toBe(a.levelId);
+  });
+
   it('searches and keeps only hits in the venue', async () => {
     const live = adapter();
     const venue = await live.loadVenue();

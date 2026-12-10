@@ -41,8 +41,8 @@ describe('adapter', () => {
     expect(fake.paths()).toEqual([
       'buildings/',
       'buildings/1/floors/',
-      'buildings/1/floors/11/spaces/',
-      'buildings/1/floors/12/spaces/',
+      'space/',
+      'poi/category/',
       'poi/',
     ]);
     expect(first.levels.map((l) => l.id)).toEqual(['level:1', 'level:2']);
@@ -56,7 +56,7 @@ describe('adapter', () => {
   });
 
   it('loadVenue wraps invalid data as bad-response', async () => {
-    const { adapter } = setup({ 'buildings/1/floors/': { status: 200, body: '[]' } });
+    const { adapter } = setup({ 'buildings/1/floors/': { status: 200, body: '[]' }, 'space/': { status: 200, body: '[]' } });
     await expect(adapter.loadVenue()).rejects.toMatchObject({ code: 'bad-response' });
   });
 
@@ -130,20 +130,20 @@ describe('adapter', () => {
     });
   });
 
-  it('a point and a space fall back to point-to-point using the venue', async () => {
-    const { adapter, fake, routes } = setup();
-    const venue = await adapter.loadVenue();
+  it('a point and a space use the space-and-point form, reversed when the point comes first', async () => {
     const point = { position: [-29.9995, 45.0003] as const, levelId: 'level:1' };
     const [x, y] = lngLatToMercator(point.position);
-    const target = venue.pointOf('space:201');
-    const [tx, ty] = lngLatToMercator(target?.position ?? [0, 0]);
-    const path = `directions/${x.toFixed(2)},${y.toFixed(2)},1&${tx.toFixed(2)},${ty.toFixed(2)},2&0/`;
-    routes[path] = 'route-xyz-xyz.json';
+    const path = `directions/space=201&xyz=${x.toFixed(2)},${y.toFixed(2)},1.0`;
+    const { adapter, fake } = setup({
+      [`${path}&reversed=true&type=0/`]: 'route-xyz-xyz.json',
+      [`${path}&type=0/`]: 'route-xyz-xyz.json',
+    });
     const result = await adapter.route({ origin: point, destination: 'space:201' });
     expect(result.ok).toBe(true);
-    expect(fake.paths().at(-1)).toBe(path);
+    expect(fake.paths()).toEqual([`${path}&reversed=true&type=0/`]);
     if (result.ok) expect(result.route.legs[0]?.origin.nodeId).toBe('indrz:point');
-    expect(await adapter.route({ origin: point, destination: 'space:99999' })).toMatchObject({ reason: 'unknown-endpoint' });
+    await adapter.route({ origin: 'space:201', destination: point });
+    expect(fake.paths().at(-1)).toBe(`${path}&type=0/`);
   });
 
   it('network failure resolves provider-error and never rejects', async () => {

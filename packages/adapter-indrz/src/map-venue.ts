@@ -148,9 +148,14 @@ function readAreaGeometry(geometry: unknown): Polygon | MultiPolygon | undefined
     : { type: 'MultiPolygon', coordinates };
 }
 
+/** A Point, or the first position of a MultiPoint (the server stores a POI as a one-point MultiPoint). */
 function readPointGeometry(geometry: unknown): LngLat | undefined {
-  if (!isRecord(geometry) || geometry.type !== 'Point') return undefined;
-  const position = readPosition(geometry.coordinates);
+  if (!isRecord(geometry)) return undefined;
+  let raw: unknown;
+  if (geometry.type === 'Point') raw = geometry.coordinates;
+  else if (geometry.type === 'MultiPoint' && Array.isArray(geometry.coordinates)) raw = geometry.coordinates[0];
+  else return undefined;
+  const position = readPosition(raw);
   if (position === undefined) return undefined;
   const point = toLngLat(position[0], position[1], detectCrs([position]));
   return inRange(point) ? point : undefined;
@@ -259,11 +264,6 @@ function readFloorRecords(floors: unknown, buildingId: string): FloorRecord[] {
   return out;
 }
 
-/** The floor ids of one building, in server order. The adapter asks for spaces floor by floor. */
-export function floorIdsOf(floors: unknown, buildingId: string): string[] {
-  return readFloorRecords(floors, buildingId).map((f) => f.id);
-}
-
 // ---- Spaces ----
 
 interface SpaceRecord {
@@ -283,12 +283,19 @@ function readSpace(record: Rec, fallbackFloor: number | undefined): SpaceRecord 
   return name === undefined ? { id, floorNum, geometry, record } : { id, floorNum, name, geometry, record };
 }
 
-function readSpaces(responses: readonly unknown[], floors: readonly FloorRecord[]): SpaceRecord[] {
+/**
+ * `responses` holds either one list of every space (the server's own shape) or one list per floor
+ * in floor order. Only the per-floor shape can fill in a missing floor number from its position.
+ */
+function readSpaces(responses: readonly unknown[], floors: readonly FloorRecord[], buildingId: string): SpaceRecord[] {
   const seen = new Set<string>();
   const out: SpaceRecord[] = [];
+  const perFloor = responses.length === floors.length;
   responses.forEach((response, index) => {
     for (const record of recordsOf(response)) {
-      const space = readSpace(record, floors[index]?.floorNum);
+      const building = idText(record.fk_building);
+      if (building !== undefined && building !== buildingId) continue;
+      const space = readSpace(record, perFloor ? floors[index]?.floorNum : undefined);
       if (space === undefined || seen.has(space.id)) continue;
       seen.add(space.id);
       out.push(space);
@@ -369,10 +376,29 @@ function poiName(record: Rec, id: string): LocalizedString {
   return Object.keys(names).length === 1 && plain !== undefined ? plain : names;
 }
 
-function poiCategories(record: Rec): string[] {
+const CATEGORY_NAME_KEYS = ['cat_name_en', 'cat_name', 'cat_name_de'] as const;
+
+/** Category id to name, from the category list. A POI record carries only the category's id. */
+function categoryNames(categories: unknown): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const record of recordsOf(categories)) {
+    const id = idText(record.id);
+    const name = firstText(record, CATEGORY_NAME_KEYS);
+    if (id !== undefined && name !== undefined) names.set(id, name);
+  }
+  return names;
+}
+
+function poiCategories(record: Rec, names: ReadonlyMap<string, string>): string[] {
   const category = record.category;
-  const keys = ['cat_name_en', 'cat_name', 'cat_name_de'];
-  const name = isRecord(category) ? firstText(category, keys) : (textOf(category) ?? firstText(record, keys));
+  const id = idText(category);
+  let name: string | undefined;
+  if (isRecord(category)) {
+    name = firstText(category, CATEGORY_NAME_KEYS);
+  } else {
+    const named = id === undefined ? textOf(category) : names.get(id);
+    name = named ?? firstText(record, CATEGORY_NAME_KEYS);
+  }
   return name === undefined ? [] : [name];
 }
 
@@ -380,6 +406,7 @@ interface PoiScope {
   readonly levelIds: ReadonlySet<string>;
   readonly spaceIds: ReadonlySet<string>;
   readonly buildingId: string;
+  readonly categories: ReadonlyMap<string, string>;
 }
 
 function buildPoi(record: Rec, scope: PoiScope): VenueFeature | undefined {
@@ -398,7 +425,7 @@ function buildPoi(record: Rec, scope: PoiScope): VenueFeature | undefined {
     id: `poi:${id}`,
     levelId,
     name: poiName(record, id),
-    categories: poiCategories(record),
+    categories: poiCategories(record, scope.categories),
     ...(spaceId === undefined ? {} : { spaceId }),
     ext: withoutGeometry(record),
   };
@@ -454,16 +481,17 @@ function venueMeta(building: IndrzBuilding, options: IndrzAdapterOptions): Venue
 
 /**
  * Maps the raw responses of the venue endpoints to schema-1 venue GeoJSON. `spaces` holds one
- * response per floor, in the order `floorIdsOf` returns. The result has levels, spaces and POIs only.
+ * response with every space, or one per floor in floor order. `categories` is the POI category
+ * list, used to name each POI's category. The result has levels, spaces and POIs only.
  * @throws AdapterError `bad-response` when the building choice is ambiguous.
  */
 export function mapVenue(
-  input: { buildings: unknown; floors: unknown; spaces: unknown[]; pois: unknown },
+  input: { buildings: unknown; floors: unknown; spaces: unknown[]; pois: unknown; categories?: unknown },
   options: IndrzAdapterOptions,
 ): VenueCollection {
   const building = selectBuilding(input.buildings, options);
   const floors = readFloorRecords(input.floors, building.id);
-  const spaces = readSpaces(input.spaces, floors);
+  const spaces = readSpaces(input.spaces, floors, building.id);
   const levels = buildLevels(floors, spaces);
   const ordinals = ordinalsOf(levels.map((l) => l.floorNum));
   const levelIds = new Set(levels.map((l) => levelIdOf(l.floorNum)));
@@ -475,7 +503,7 @@ export function mapVenue(
     features: [
       ...levels.map((l) => levelFeature(l, ordinals.get(l.floorNum) ?? 0)),
       ...kept.map(spaceFeature),
-      ...buildPois(input.pois, { levelIds, spaceIds, buildingId: building.id }),
+      ...buildPois(input.pois, { levelIds, spaceIds, buildingId: building.id, categories: categoryNames(input.categories) }),
     ],
   };
 }

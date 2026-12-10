@@ -1,0 +1,4 @@
+FROM indrz-staging/api:3769233
+RUN uv pip install --python /opt/venv/bin/python --no-cache --only-binary :all: sentry-sdk==2.19.2
+RUN useradd --system --uid 10001 --no-create-home indrz && mkdir -p /opt/data/logs /opt/data/media /opt/data/static && chown -R 10001 /app /opt/data
+USER 10001
