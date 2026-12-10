@@ -1,4 +1,4 @@
-import type { MapLike, MarkerLike } from '../types.js';
+import type { MapLike, MarkerConstructorOptions, MarkerLike } from '../types.js';
 
 type Listener = (event: any) => void;
 type RenderedFeature = { properties?: Record<string, unknown> | null };
@@ -10,7 +10,7 @@ export class FakeMap implements MapLike {
   readonly layers = new Map<string, any>();
   readonly featureState = new Map<string, Record<string, unknown>>();
   readonly listeners = new Map<string, Set<Listener>>();
-  readonly canvas = { style: { cursor: '' } };
+  readonly canvas: { style: { cursor: string }; parentElement?: HTMLElement | null } = { style: { cursor: '' } };
   zoom = 0;
   private rendered: RenderedFeature[] = [];
 
@@ -81,6 +81,40 @@ export class FakeMap implements MapLike {
     this.record('setLight', [light]);
     return this;
   }
+  setLayoutProperty(layerId: string, name: string, value: unknown): unknown {
+    this.record('setLayoutProperty', [layerId, name, value]);
+    const layer = this.layers.get(layerId);
+    if (layer) layer.layout = { ...layer.layout, [name]: value };
+    return this;
+  }
+  readonly images = new Map<string, unknown>();
+  addImage(id: string, image: unknown): unknown {
+    this.record('addImage', [id, image]);
+    this.images.set(id, image);
+    return this;
+  }
+  updateImage(id: string, image: unknown): unknown {
+    this.record('updateImage', [id, image]);
+    this.images.set(id, image);
+    return this;
+  }
+  hasImage(id: string): boolean {
+    return this.images.has(id);
+  }
+  removeImage(id: string): unknown {
+    this.record('removeImage', [id]);
+    this.images.delete(id);
+    return this;
+  }
+  /** Screen position of a point; tests set `projector` to place markers. Default: x = lng, y = lat. */
+  projector: (lngLat: [number, number]) => { x: number; y: number } = ([x, y]) => ({ x, y });
+  project(lngLat: [number, number]): { x: number; y: number } {
+    return this.projector(lngLat);
+  }
+  pitch = 0;
+  getPitch(): number {
+    return this.pitch;
+  }
   on(type: string, listener: Listener): unknown {
     this.record('on', [type]);
     const set = this.listeners.get(type) ?? new Set<Listener>();
@@ -107,7 +141,7 @@ export class FakeMap implements MapLike {
   getMaxPitch(): number {
     return 85;
   }
-  getCanvas(): { style: { cursor: string } } {
+  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null } {
     return this.canvas;
   }
 
@@ -136,7 +170,9 @@ export class FakeMarker implements MarkerLike {
   added = false;
   lngLat?: [number, number];
   private readonly element: HTMLElement;
-  constructor(options: { element: HTMLElement; anchor?: string }) {
+  readonly options: MarkerConstructorOptions;
+  constructor(options: MarkerConstructorOptions) {
+    this.options = options;
     this.element = options.element;
     FakeMarker.instances.push(this);
   }

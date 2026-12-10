@@ -15,3 +15,13 @@ export { applyThemeToMap, cartographyMapOptions, venueThemeOf } from './presenta
 export * from './motion/index.js';
 export * from './camera/index.js';
 export * from './route/index.js';
+export * from './labels/pole.js';
+export * from './labels/prepare.js';
+export * from './labels/layers.js';
+export * from './labels/manager.js';
+export * from './icons/paths.js';
+export * from './icons/register.js';
+export * from './markers/MarkerManager.js';
+export * from './markers/presets.js';
+export * from './markers/styles.js';
+export * from './labels/font.js';

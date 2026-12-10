@@ -15,10 +15,14 @@
     "./testing": {
       "types": "./dist/testing/index.d.ts",
       "default": "./dist/testing/index.js"
-    }
+    },
+    "./fonts/*": "./fonts/*",
+    "./markers.css": "./markers.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "fonts",
+    "markers.css"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json"

@@ -16,8 +16,11 @@ export const LAYER_ORDER = [
   'wf-unit-roof',
   'slot:route-over',
   'slot:connectors',
-  'slot:labels',
-  'slot:pinned',
+  'wf-label-unit',
+  'wf-label-amenity',
+  'wf-label-entrance',
+  'wf-label-pinned',
+  'wf-label-blockers',
 ] as const;
 
 export type LayerOrderEntry = (typeof LAYER_ORDER)[number];

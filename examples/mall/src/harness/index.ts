@@ -3,9 +3,10 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core';
 import type { Route, Venue } from '@wayfind-sdk/core';
 import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
-import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRouteController } from '@wayfind-sdk/maplibre';
+import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRouteController, destinationMarker, labelFontFaces, stepMarker } from '@wayfind-sdk/maplibre';
 import type { CameraDirector, RouteController } from '@wayfind-sdk/maplibre';
-import type { MarkerConstructor, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
+import type { MarkerConstructor, MarkerHandle, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
+import fontUrl from '../../../../packages/maplibre/fonts/wayfind-sans.woff2?url';
 import { findScene, SCENES } from './scenes.js';
 import type { Scene } from './scenes.js';
 import { buildSwatchVenue } from './swatch.js';
@@ -63,7 +64,7 @@ function createMap(container: HTMLElement, pixelRatio: number): maplibregl.Map {
   const options = cartographyMapOptions();
   return new maplibregl.Map({
     container,
-    style: BLANK_STYLE as maplibregl.StyleSpecification,
+    style: { ...(BLANK_STYLE as object), 'font-faces': labelFontFaces(fontUrl) } as maplibregl.StyleSpecification,
     center: lngLat(90, 45),
     zoom: 18,
     maxPitch: options.maxPitch,
@@ -81,6 +82,11 @@ function frameScene(camera: CameraDirector, frame: NonNullable<Scene['frame']>):
   return camera.frameVenue({ animate: false });
 }
 
+function sceneElement(kind: 'here' | 'step' | 'destination', text: string | undefined): HTMLElement {
+  if (kind === 'step') return stepMarker(text ?? '1');
+  return destinationMarker();
+}
+
 /** Mount the deterministic scene harness: `?harness=1&scene=G02&theme=dark`. */
 export async function mountHarness(root: HTMLElement, params: URLSearchParams): Promise<HarnessApi> {
   root.style.cssText = 'position:fixed;inset:0';
@@ -89,9 +95,26 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
 
   let venue = VENUES.greenfield();
   let venueKind: Scene['venue'] = 'greenfield';
+  let labelsOn = false;
   let theme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
-  let controller = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false });
+  const attach = (): VenueMapController =>
+    attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false, labels: labelsOn });
+  let controller = attach();
   let route = createRouteController(controller, { reducedMotion: true });
+  let sceneMarkers: MarkerHandle[] = [];
+
+  const placeSceneMarkers = (scene: Scene): void => {
+    for (const handle of sceneMarkers) handle.remove();
+    sceneMarkers = [];
+    controller.setHere(null);
+    if (labelsOn) controller.setPinnedLabels(scene.pinned ?? []);
+    const levelId = scene.levelId ?? venue.defaultLevelId;
+    for (const marker of scene.markers ?? []) {
+      const at = { position: lngLat(marker.at[0], marker.at[1]), levelId };
+      if (marker.kind === 'here') controller.setHere(at, { label: 'You are here' });
+      else sceneMarkers.push(controller.addMarker({ at, element: sceneElement(marker.kind, marker.text), rank: marker.rank ?? 'normal', label: marker.kind }));
+    }
+  };
 
   const showSceneRoute = (scene: Scene): void => {
     const wanted = scene.route;
@@ -116,12 +139,14 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     },
     async applyScene(id) {
       const scene = findScene(id);
-      if (scene.venue !== venueKind) {
+      const wantLabels = scene.labels === true;
+      if (scene.venue !== venueKind || wantLabels !== labelsOn) {
         route.destroy();
         controller.destroy();
         venue = VENUES[scene.venue]();
         venueKind = scene.venue;
-        controller = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false });
+        labelsOn = wantLabels;
+        controller = attach();
         camera.destroy();
         camera = attachCamera(controller, { map });
         route = createRouteController(controller, { reducedMotion: true });
@@ -132,6 +157,7 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
       }
       if (scene.levelId !== undefined) controller.setLevel(scene.levelId);
       showSceneRoute(scene);
+      placeSceneMarkers(scene);
       const { centre, zoom, bearing, pitch } = scene.camera;
       map.jumpTo({ center: lngLat(centre[0], centre[1]), zoom, bearing, pitch });
       await api.ready();

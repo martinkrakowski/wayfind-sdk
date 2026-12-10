@@ -1,16 +1,26 @@
-import { localize } from '@wayfind-sdk/core';
+import { localize, pointInPolygon } from '@wayfind-sdk/core';
 import type { FeatureId, LevelId, Occupant, Space, Venue, VenuePoint } from '@wayfind-sdk/core';
 import { resolveTheme } from './theme.js';
+import { heightOf } from './geometry/derive.js';
+import { isExtruded } from './theme/categories.js';
+import { lightTheme } from './theme/light.js';
+import { LABEL_SOURCE_ID } from './labels/layers.js';
+import { LabelManager } from './labels/manager.js';
+import { MarkerManager } from './markers/MarkerManager.js';
+import { hereMarker } from './markers/presets.js';
+import { applyMarkerVariables } from './markers/styles.js';
 import { resolveWayfindTheme } from './theme/resolve.js';
 import type { ThemeInput, WayfindTheme } from './theme/types.js';
-import { cartographyLight } from './style/cartography.js';
+import { CARTOGRAPHY_LAYER_IDS, cartographyLight } from './style/cartography.js';
 import { applyThemeToMap, cartographyPresentation, flatPresentation, venueThemeOf } from './presentation.js';
 import type { Presentation } from './presentation.js';
 import type {
   AttachVenueOptions,
+  HereOptions,
   MapLike,
   MarkerHandle,
   MarkerLike,
+  MarkerOptions,
   SpaceState,
   VenueClickEvent,
   VenueMapController,
@@ -28,6 +38,9 @@ interface PlacedMarker {
   at: VenuePoint;
   readonly allLevels: boolean;
 }
+
+/** The blocks that can hide a marker standing behind them. */
+const OCCLUDING_LAYERS = [CARTOGRAPHY_LAYER_IDS.roof, CARTOGRAPHY_LAYER_IDS.roofLod, CARTOGRAPHY_LAYER_IDS.wall];
 
 const DEFAULT_LABEL_MIN_ZOOM = 17;
 const LABELLED_CATEGORIES: ReadonlySet<string> = new Set(['unit', 'restroom']);
@@ -50,7 +63,9 @@ class Controller implements VenueMapController {
   private level: LevelId;
   private destroyed = false;
   private readonly handlers: Handlers = { click: [], levelchange: [], themechange: [] };
-  private readonly markers = new Set<PlacedMarker>();
+  private readonly markers: MarkerManager;
+  private readonly labels: LabelManager | null;
+  private here: MarkerHandle | null = null;
   private labelMarkers: PlacedMarker[] = [];
   private readonly spaceStates = new Map<FeatureId, SpaceState>();
   private hovered: FeatureId | undefined;
@@ -66,6 +81,17 @@ class Controller implements VenueMapController {
     this.presentation = this.wayfindTheme ? cartographyPresentation(() => this.wayfindTheme ?? this.fail()) : flatPresentation(this.theme);
     this.level = this.resolveInitialLevel();
     this.addSourcesAndLayers();
+    this.markers = new MarkerManager({
+      map,
+      Marker: options.Marker,
+      venue,
+      getLevel: () => this.level,
+      occluders: this.wayfindTheme ? OCCLUDING_LAYERS : [],
+      roofHeightAt: (at) => this.roofHeightAt(at),
+      onAlwaysChange: (points) => this.labels?.setBlockers(points),
+    });
+    this.applyMarkerTheme(this.wayfindTheme ?? lightTheme);
+    this.labels = this.wayfindTheme && options.labels ? this.createLabels(this.wayfindTheme) : null;
     this.rebuildLabels();
     this.listen('zoom', () => this.updateLabelVisibility());
     this.listen('click', (event) => this.handleClick(event));
@@ -92,6 +118,8 @@ class Controller implements VenueMapController {
     this.wayfindTheme = next;
     this.theme = venueThemeOf(next);
     applyThemeToMap(this.map, next);
+    this.labels?.setTheme(next);
+    this.applyMarkerTheme(next);
     for (const handler of this.handlers.themechange.slice()) handler({ theme: next });
   }
 
@@ -102,8 +130,9 @@ class Controller implements VenueMapController {
     this.level = levelId;
     for (const layer of this.presentation.layers(levelId)) if (layer.filter !== undefined) this.map.setFilter(layer.id, layer.filter);
     this.clearHover();
+    this.labels?.setLevel(levelId);
     this.rebuildLabels();
-    for (const placed of this.markers) this.updatePlacedVisibility(placed);
+    this.markers.refresh();
     for (const handler of this.handlers.levelchange.slice()) handler({ levelId, previous });
   }
 
@@ -112,7 +141,7 @@ class Controller implements VenueMapController {
     if (state === null) {
       this.spaceStates.delete(spaceId);
       if (this.hovered === spaceId) this.hovered = undefined;
-      for (const source of this.presentation.stateSources) this.map.removeFeatureState({ source, id: spaceId });
+      for (const source of this.stateSources()) this.map.removeFeatureState({ source, id: spaceId });
       return;
     }
     this.spaceStates.set(spaceId, { ...this.spaceStates.get(spaceId), ...state });
@@ -123,19 +152,24 @@ class Controller implements VenueMapController {
     this.setStateEverywhere(spaceId, next);
   }
 
-  addMarker(options: { at: VenuePoint; element: HTMLElement; anchor?: string; allLevels?: boolean }): MarkerHandle {
-    const placed = this.placeMarker(options.at, options.element, options.anchor, options.allLevels === true);
-    this.markers.add(placed);
-    return {
-      setPoint: (at) => {
-        placed.at = at;
-        placed.marker.setLngLat([at.position[0], at.position[1]]);
-        this.updatePlacedVisibility(placed);
-      },
-      remove: () => {
-        if (this.markers.delete(placed)) placed.marker.remove();
-      },
-    };
+  addMarker(options: MarkerOptions): MarkerHandle {
+    return this.markers.add(options);
+  }
+
+  setHere(at: VenuePoint | null, options: HereOptions = {}): void {
+    this.here?.remove();
+    this.here = null;
+    if (!at) return;
+    this.here = this.addMarker({ at, element: hereMarker(), rank: 'always', flat: true, label: options.label ?? 'You are here' });
+  }
+
+  setPinnedLabels(spaceIds: readonly FeatureId[]): void {
+    for (const id of spaceIds) if (!this.venue.space(id)) throw new Error(`Unknown space: ${id}`);
+    this.symbolLabels().setPinned(spaceIds);
+  }
+
+  setLabelScale(scale: number): void {
+    this.symbolLabels().setScale(scale);
   }
 
   on(type: 'click', handler: (event: VenueClickEvent) => void): () => void;
@@ -155,8 +189,9 @@ class Controller implements VenueMapController {
     this.destroyed = true;
     for (const [type, listener] of this.listeners) this.map.off(type, listener);
     this.listeners.length = 0;
-    for (const placed of this.markers) placed.marker.remove();
-    this.markers.clear();
+    this.markers.destroy();
+    this.here = null;
+    this.labels?.destroy();
     for (const placed of this.labelMarkers) placed.marker.remove();
     this.labelMarkers = [];
     for (const id of [...this.presentation.layerIds].reverse()) if (this.map.getLayer(id)) this.map.removeLayer(id);
@@ -180,8 +215,34 @@ class Controller implements VenueMapController {
     if (this.wayfindTheme) this.map.setLight(cartographyLight(this.wayfindTheme));
   }
 
+  /** Marker colours are CSS variables on the markers' parent, so every marker follows the theme. */
+  private applyMarkerTheme(theme: WayfindTheme): void {
+    const host = this.map.getCanvas().parentElement;
+    if (host) applyMarkerVariables(host, theme);
+  }
+
+  private stateSources(): string[] {
+    return [...this.presentation.stateSources, ...(this.labels ? [LABEL_SOURCE_ID] : [])];
+  }
+
   private setStateEverywhere(spaceId: FeatureId, state: Record<string, unknown>): void {
-    for (const source of this.presentation.stateSources) this.map.setFeatureState({ source, id: spaceId }, state);
+    for (const source of this.stateSources()) this.map.setFeatureState({ source, id: spaceId }, state);
+  }
+
+  private createLabels(theme: WayfindTheme): LabelManager {
+    return new LabelManager({ map: this.map, venue: this.venue, theme, levelId: this.level, textOf: (space) => this.labelText(space), locales: this.options.labelLocales ?? [] });
+  }
+
+  private symbolLabels(): LabelManager {
+    if (!this.labels) throw new Error('Symbol labels need the cartography and labels options');
+    return this.labels;
+  }
+
+  private roofHeightAt(at: VenuePoint): number {
+    const theme = this.wayfindTheme;
+    if (!theme) return 0;
+    const space = this.venue.spacesOnLevel(at.levelId).find((s) => isExtruded(s.category) && pointInPolygon(at.position, s.geometry));
+    return space ? heightOf(space, theme.elevation) + theme.elevation.roofCap : 0;
   }
 
   private fail(): never {
@@ -230,7 +291,7 @@ class Controller implements VenueMapController {
   private rebuildLabels(): void {
     for (const placed of this.labelMarkers) placed.marker.remove();
     this.labelMarkers = [];
-    if (!this.options.labels) return;
+    if (!this.options.labels || this.labels) return;
     for (const space of this.venue.spacesOnLevel(this.level)) {
       const text = this.labelText(space);
       if (!text) continue;

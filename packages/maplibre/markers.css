@@ -1,0 +1,16 @@
+/* Marker styles for @wayfind-sdk/maplibre: import this file once, next to maplibre-gl's own stylesheet.
+   Every colour is a CSS variable (--wf-here, --wf-step, ...) that the controller writes from the theme onto the
+   markers' parent, so a theme change recolours every marker. The pulse period is 1.8 s (quality bar L6). */
+.wf-marker{transition:filter .15s linear}
+.wf-marker[role=button]{cursor:pointer}
+.wf-here{position:relative;width:24px;height:24px}
+.wf-here-dot,.wf-here-ring{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid var(--wf-here)}
+.wf-here-dot{inset:5px;background:var(--wf-here);border-color:var(--wf-here-ring)}
+.wf-here-ring{inset:0;animation:wf-pulse 1.8s ease-out infinite}
+@keyframes wf-pulse{from{transform:scale(.45);opacity:.7}to{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wf-here-ring{animation:none;transform:scale(1.35);opacity:.4}}
+.wf-step,.wf-entrance,.wf-pin{box-sizing:border-box;border:2px solid var(--wf-here-ring);background:var(--wf-step);color:var(--wf-step-text);font:600 12px/18px var(--wf-font);white-space:nowrap}
+.wf-step{min-width:22px;height:22px;padding:0 5px;border-radius:11px;text-align:center}
+.wf-entrance{padding:2px 8px;border-radius:12px;background:var(--wf-entrance)}
+.wf-destination,.wf-pin{width:26px;height:26px}
+.wf-pin{display:block;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--wf-destination)}

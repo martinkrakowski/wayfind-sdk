@@ -14,11 +14,13 @@ describe('layerOrder', () => {
     expect(layerOrder()).toEqual([
       'wf-background', 'wf-floor', 'wf-floor-edge', 'wf-unit-flat', 'wf-unit-contact', 'wf-unit-drop', 'wf-unit-footprint',
       'slot:route-under', 'wf-unit-wall', 'wf-unit-roof-lod', 'wf-unit-roof',
-      'slot:route-over', 'slot:connectors', 'slot:labels', 'slot:pinned',
+      'slot:route-over', 'slot:connectors',
+      'wf-label-unit', 'wf-label-amenity', 'wf-label-entrance', 'wf-label-pinned', 'wf-label-blockers',
     ]);
     expect(layerIds().every((id) => id.startsWith('wf-'))).toBe(true);
     expect(layerAboveSlot('slot:route-under')).toBe('wf-unit-wall');
-    expect(layerAboveSlot('slot:labels')).toBeUndefined();
+    expect(layerAboveSlot('slot:connectors')).toBe('wf-label-unit');
+    expect(layerAboveSlot('slot:route-over')).toBe('wf-label-unit');
   });
 
   it('refuses a layer that has no place in the order', () => {
@@ -30,8 +32,9 @@ describe('buildStyle', () => {
   it.each([lightTheme, darkTheme])('is a valid MapLibre style with the documented layer ids in order ($name)', (theme) => {
     const style = buildStyle(venue, theme) as { layers: Array<{ id: string }> };
     expect(validateStyleMin(style as never)).toEqual([]);
-    expect(style.layers.map((l) => l.id)).toEqual(layerIds());
-    expect(style.layers.map((l) => l.id)).toEqual(Object.values(CARTOGRAPHY_LAYER_IDS).sort((a, b) => layerIds().indexOf(a) - layerIds().indexOf(b)));
+    const cartographyIds: string[] = Object.values(CARTOGRAPHY_LAYER_IDS);
+    expect(style.layers.map((l) => l.id)).toEqual(layerIds().filter((id) => cartographyIds.includes(id)));
+    expect(style.layers.map((l) => l.id)).toEqual(cartographyIds.sort((a, b) => layerIds().indexOf(a) - layerIds().indexOf(b)));
   });
 
   it('stays well under the 60-layer budget', () => {

@@ -115,3 +115,18 @@ route3d.destroy();
 | `focusManeuver(controller, maneuvers, index, options?)` | Switch to the manoeuvre's level and frame it (`mode: 'heads-up'`) or ease in close (`mode: 'walking'`). |
 
 `CameraOptions` takes `padding`, `bearingDeg`, `pitchDeg`, `maxZoom`, `durationMs` and `reducedMotion`. By default the animation is skipped when the user prefers reduced motion.
+
+## Labels, icons and markers
+
+With `cartography: true` and `labels: true`, unit names are drawn as map symbols at each unit's pole of inaccessibility, lifted onto the roof, and shown only once the unit is wide enough on screen to hold the name (never below 12 CSS px). Amenities (restrooms, parking, connectors, entrances, information, ATM, first aid, baby care, exit) get icons.
+
+| Call | Use |
+|---|---|
+| `setPinnedLabels(spaceIds)` | Always show these spaces' names, at any zoom. |
+| `setLabelScale(n)` | Scale label text and icons (a positive number). |
+| `setHere(point, { label? })` | The pulsing "you are here" marker, flat on the floor. |
+| `addMarker({ at, element, rank?, flat?, label? })` | HTML marker. `rank` is `always`, `high` or `normal`; markers behind a block fade to 40%. |
+
+Symbol labels need a font: put `labelFontFaces(url)` in the style as `"font-faces"`, with `url` pointing at the packaged `fonts/wayfind-sans.woff2`. Import `@wayfind-sdk/maplibre/markers.css` for marker styles. React users get `<Marker>`.
+
+Provenance: the icon paths in `src/icons/paths.ts` are original drawings made for this project (no third-party artwork). The font is Inter, latin 600 subset, under the SIL Open Font License 1.1 (`fonts/LICENSE-FONT.txt`).
