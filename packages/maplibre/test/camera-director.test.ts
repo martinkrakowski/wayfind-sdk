@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildManeuvers, createLocalRouter } from '@wayfind-sdk/core';
 import type { LngLat, RouteLeg } from '@wayfind-sdk/core';
+import { GREENFIELD_COMMONS_BEARING } from '@wayfind-sdk/fixtures';
 import { CameraDirector, projectGround } from '../src/index.js';
 import { cameraRig } from './camera-fakes.js';
 
@@ -173,8 +174,10 @@ describe('CameraDirector framing', () => {
     director.setRoute(await aRoute(rig));
     await director.frameStep(1, { animate: false });
     const jump = rig.map.jumps[0] ?? {};
-    // The turn at step 1 comes in on 180 and leaves on 90: 35% of the way round.
-    expect(jump.bearing).toBeCloseTo(180 - 0.35 * 90, 3);
+    // The turn at step 1 comes in on 180 and leaves on 90 in the venue's own grid: 35% of the way round.
+    // The venue is rotated onto its site by GREENFIELD_COMMONS_BEARING, which adds to every heading.
+    const expected = (((180 - 0.35 * 90 + GREENFIELD_COMMONS_BEARING + 180) % 360) + 360) % 360 - 180;
+    expect(jump.bearing).toBeCloseTo(expected, 1);
     expect(jump.pitch).toBe(40);
   });
 

@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- `localToLngLat` takes an optional `bearingDeg` that turns the local grid clockwise. The Greenfield Commons fixture is now georeferenced on open land at Downsview, Toronto (`GREENFIELD_COMMONS_ORIGIN`, `GREENFIELD_COMMONS_BEARING`) instead of mid-ocean, so the street-map underlay has real surroundings. Feature ids are unchanged.
 - `@wayfind-sdk/maplibre/basemap` (opt-in, off by default): an OpenFreeMap street-map underlay restyled muted, with an optional zoom fade, mandatory attribution (`basemapMapOptions`) and `basemapTheme`. The example app has a switch (`?basemap=1`).
 - `@wayfind-sdk/maplibre/three` (experimental, opt-in): a three.js custom layer sharing the map's depth buffer, with a route tube (walked/remaining split by one uniform) and sloped escalator ramps. `three` is an optional peer dependency; no other entry imports it, and `npm run check:size` fails if one does.
 - Monorepo scaffold with guard rails: forbidden-names and package-boundary checks, CI.

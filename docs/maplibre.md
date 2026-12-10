@@ -177,7 +177,7 @@ attachVenue(map, venue, { Marker, cartography: { theme: basemapTheme(lightTheme)
 
 Options: `tone` (`light` or `dark`), `opacity`, `fade: { fromZoom, toZoom? }` (the basemap fades out and the background blends to `venueBackground`, so indoor detail dominates), `fontUrl` (merged as `font-faces`), `tilesUrl` (a self-hosted TileJSON). The attribution is on the tile source and in `basemapMapOptions`; do not pass `attributionControl: false` on a basemap map, because the licences require it to be visible.
 
-The venue must be georeferenced on real land to be meaningful; a venue anchored at sea shows an empty street map. Tiles load from the network, so visual tests keep the underlay off. The example app turns it on with `?basemap=1` or its "Street map underlay" switch.
+The venue must be georeferenced on real land to be meaningful; a venue anchored at sea shows an empty street map. The invented Greenfield Commons fixture is placed on open land at Downsview, Toronto for this reason, and `localToLngLat` takes an optional bearing so a venue can be turned to fit its site. Tiles load from the network, so visual tests keep the underlay off. The example app turns it on with `?basemap=1` or its "Street map underlay" switch.
 
 ## Multi-floor: ghosting, connectors, transition, stacked view
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { parseVenue } from '@wayfind-sdk/core';
-import { greenfieldCommons } from '@wayfind-sdk/fixtures';
+import { GREENFIELD_COMMONS_BEARING, GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
 import { FakeMarker } from '@wayfind-sdk/maplibre/testing';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,7 +53,9 @@ describe('MapUnitList', () => {
   it('follows the viewport: units that leave the view leave the list', () => {
     mount();
     const before = screen.getAllByRole('button').length;
-    map.inView = ([lng]) => lng < -40;
+    // The west half of the venue's footprint (the venue is rotated onto its site, so find its centre).
+    const [centreLng] = localToLngLat(GREENFIELD_COMMONS_ORIGIN, 90, 45, GREENFIELD_COMMONS_BEARING);
+    map.inView = ([lng]) => lng < centreLng;
     act(() => map.fire('moveend'));
     expect(screen.queryAllByRole('button').length).toBeLessThan(before);
   });

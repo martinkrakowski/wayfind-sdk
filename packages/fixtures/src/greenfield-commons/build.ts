@@ -2,7 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import type { LocalizedString, VenueCollection, VenueFeature } from '@wayfind-sdk/core';
 import { localToLngLat } from '../local-grid.js';
-import { GREENFIELD_COMMONS_ORIGIN } from './constants.js';
+import { GREENFIELD_COMMONS_BEARING, GREENFIELD_COMMONS_ORIGIN } from './constants.js';
 import {
   ATRIUM, CONCOURSE_STOPS, CONCOURSE_Y, CONNECTORS, EDGE_CHAINS, EXTRA_NODES, FIXED_SPACES, FOOD_COURT,
   KIOSKS, frontOf, rows,
@@ -29,7 +29,7 @@ function hoursFor(key: HoursKey): Hours {
 }
 
 const at = (x: number, y: number): Pos => {
-  const [lng, lat] = localToLngLat(GREENFIELD_COMMONS_ORIGIN, x, y);
+  const [lng, lat] = localToLngLat(GREENFIELD_COMMONS_ORIGIN, x, y, GREENFIELD_COMMONS_BEARING);
   return [lng, lat];
 };
 
