@@ -31,6 +31,8 @@ async function consume() {
   await import('@wayfind-sdk/maplibre/testing');
   const floors = await import('@wayfind-sdk/maplibre/floors');
   if (typeof floors.createFloorController !== 'function') fail('the floors entry exports no createFloorController');
+  const basemap = await import('@wayfind-sdk/maplibre/basemap');
+  if (!basemap.basemapMapOptions().attributionControl.customAttribution.includes('OpenStreetMap')) fail('the basemap entry lacks attribution');
   const interaction = await import('@wayfind-sdk/maplibre/interaction');
   if (typeof interaction.createInteraction !== 'function') fail('maplibre/interaction does not export createInteraction');
   const quality = await import('@wayfind-sdk/maplibre/quality');

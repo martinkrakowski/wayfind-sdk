@@ -12,6 +12,7 @@ export default defineConfig({
       { find: '@wayfind-sdk/core', replacement: src('./packages/core/src/index.ts') },
       { find: '@wayfind-sdk/fixtures', replacement: src('./packages/fixtures/src/index.ts') },
       { find: '@wayfind-sdk/maplibre/floors', replacement: src('./packages/maplibre/src/floors/index.ts') },
+      { find: '@wayfind-sdk/maplibre/basemap', replacement: src('./packages/maplibre/src/basemap/index.ts') },
       { find: '@wayfind-sdk/maplibre/quality', replacement: src('./packages/maplibre/src/quality/index.ts') },
       { find: '@wayfind-sdk/maplibre/three', replacement: src('./packages/maplibre/src/three/index.ts') },
       { find: '@wayfind-sdk/maplibre/interaction', replacement: src('./packages/maplibre/src/interaction/index.ts') },

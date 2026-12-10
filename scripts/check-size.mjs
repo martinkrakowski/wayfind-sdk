@@ -22,6 +22,11 @@ export const ENTRIES = {
     entry: join(root, 'packages/maplibre/src/floors/index.ts'),
     externals: ['maplibre-gl', '@wayfind-sdk/core'],
   },
+  // The optional street-map underlay: a style builder, no runtime imports. Nothing in the main entry imports it.
+  'maplibre/basemap': {
+    entry: join(root, 'packages/maplibre/src/basemap/index.ts'),
+    externals: ['maplibre-gl', '@wayfind-sdk/core'],
+  },
   // Selection, focus ring, live region and keys. Its own entry so the maplibre entry stays small. Measured alone, it also
   // counts the few shared helpers it imports, which a real app loads once.
   'maplibre/interaction': {

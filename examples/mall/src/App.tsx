@@ -5,6 +5,8 @@ import { formatDistance, formatDuration, parseVenue } from '@wayfind-sdk/core';
 import type { LevelId, Maneuver, Venue } from '@wayfind-sdk/core';
 import { greenfieldCommons, harbourMall } from '@wayfind-sdk/fixtures';
 import { BLANK_STYLE, cartographyMapOptions, fitRoute, focusManeuver } from '@wayfind-sdk/maplibre';
+import { basemapMapOptions, basemapTheme } from '@wayfind-sdk/maplibre/basemap';
+import { resolveWayfindTheme } from '@wayfind-sdk/maplibre';
 import type { MarkerConstructor, ThemeInput, UnitEvent, VenueClickEvent, VenueMapController, WayfindTheme } from '@wayfind-sdk/maplibre';
 import { MapControls, MapUnitList, RouteLayer, VenueMapView, WayfindProvider, useRoute, useVenue, useVenueMap } from '@wayfind-sdk/react';
 import type { CreatedMap } from '@wayfind-sdk/react';
@@ -17,6 +19,10 @@ const venue: Venue = parseVenue(new URLSearchParams(globalThis.location.search).
 // Bundle the worker as a same-origin file, so nothing is fetched from a CDN.
 maplibregl.setWorkerUrl(workerUrl);
 
+// `?basemap=1` draws the venue over an OpenFreeMap street map. Off by default, so the demo makes no tile requests.
+const basemapOn = new URLSearchParams(globalThis.location.search).get('basemap') === '1';
+const darkBasemap = resolveWayfindTheme('auto').scheme === 'dark';
+
 function createMap(container: HTMLElement): CreatedMap {
   const [west, south, east, north] = venue.bounds();
   return new maplibregl.Map({
@@ -27,6 +33,7 @@ function createMap(container: HTMLElement): CreatedMap {
     pitch: 45,
     ...cartographyMapOptions(),
     attributionControl: false,
+    ...(basemapOn ? (basemapMapOptions({ tone: darkBasemap ? 'dark' : 'light', fade: { fromZoom: 19 } }) as unknown as Partial<maplibregl.MapOptions>) : {}),
     // No tiles, glyphs or sprites are requested; labels are DOM markers.
     fadeDuration: 0,
   });
@@ -138,6 +145,8 @@ function Demo(): React.JSX.Element {
     setController(ready);
   }, []);
   const [themeName, setThemeName] = useState<Exclude<ThemeInput, WayfindTheme>>('auto');
+  // The basemap shows through a transparent cartography background; memoised so the theme is not re-applied each render.
+  const mapTheme = useMemo<ThemeInput>(() => (basemapOn ? basemapTheme(resolveWayfindTheme(themeName)) : themeName), [themeName]);
 
   useEffect(() => {
     if (!controller) return undefined;
@@ -223,6 +232,20 @@ function Demo(): React.JSX.Element {
           <input type="checkbox" role="switch" checked={accessible} onChange={(e) => setAccessible(e.target.checked)} />
           <span>Step-free route</span>
         </label>
+        <label className="switch">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={basemapOn}
+            onChange={(e) => {
+              const url = new URL(globalThis.location.href);
+              if (e.target.checked) url.searchParams.set('basemap', '1');
+              else url.searchParams.delete('basemap');
+              globalThis.location.assign(url);
+            }}
+          />
+          <span>Street map underlay</span>
+        </label>
         <label className="field">
           <span>Map theme</span>
           <select value={themeName} onChange={(e) => setThemeName(e.target.value as Exclude<ThemeInput, WayfindTheme>)}>
@@ -261,7 +284,7 @@ function Demo(): React.JSX.Element {
           onLevelChange={setLevelId}
           labels
           cartography
-          wayfindTheme={themeName}
+          wayfindTheme={mapTheme}
           onClick={onMapClick}
           onSelect={onMapSelect}
           onReady={onReady}
