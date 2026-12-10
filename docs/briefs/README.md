@@ -15,3 +15,7 @@ Wave 3:  W9   W11  W12
 Wave 4:  W10  V1
 Wave 5+: P1, then P2 P3 P4 (P7 bootstrapped in P1), then P5 P6 P8, then P9
 ```
+
+## App support (S1–S3)
+
+See [app-support.md](app-support.md): packed-package smoke test (S1), map view pass-through and hover filter (S2), transfer time in `rank` (S3). Needed by the Greenfield app migration.
