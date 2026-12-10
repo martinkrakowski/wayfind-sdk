@@ -20,6 +20,18 @@ npm install @wayfind-sdk/maplibre maplibre-gl   # only if you want a map
 
 `@wayfind-sdk/core` has no runtime dependencies and runs in Node, workers and browsers without a DOM.
 
+## Install from tarballs before the first release
+
+Build and pack `core`, `fixtures`, `maplibre` and `react` into `artifacts/` (git-ignored), with a `manifest.json` that records the commit and each tarball's sha256:
+
+```
+npm run pack
+npm install ./artifacts/wayfind-sdk-core-0.0.0.tgz ./artifacts/wayfind-sdk-fixtures-0.0.0.tgz \
+  ./artifacts/wayfind-sdk-maplibre-0.0.0.tgz ./artifacts/wayfind-sdk-react-0.0.0.tgz
+```
+
+`npm run pack` refuses a dirty tree unless you pass `--allow-dirty`. Versions stay at `0.0.0` on purpose: the packages depend on each other with `"*"`, which never matches a prerelease. `npm run check:dist` packs, installs the tarballs into a throwaway project and imports them by package name in plain Node.
+
 ## Route in Node
 
 Parse a venue, compute a route, print the steps. The venue here is the synthetic Harbour Mall from `@wayfind-sdk/fixtures`; use your own GeoJSON instead (see [venue-format.md](venue-format.md)).
