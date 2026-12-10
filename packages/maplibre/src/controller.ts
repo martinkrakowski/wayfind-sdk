@@ -280,7 +280,9 @@ class Controller implements VenueMapController {
   }
 
   private handleMove(event: { point?: unknown }): void {
-    const top = this.spacesAt(event)[0];
+    const { hover } = this.options;
+    const spaces = this.spacesAt(event);
+    const top = typeof hover === 'function' ? spaces.find((space) => hover(space)) : spaces[0];
     if (top?.id !== this.hovered) {
       this.clearHover();
       if (top) {

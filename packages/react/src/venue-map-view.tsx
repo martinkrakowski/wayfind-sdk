@@ -30,6 +30,8 @@ export interface VenueMapViewProps {
   wayfindTheme?: ThemeInput;
   /** Read when the venue is attached; later changes are ignored. */
   labels?: NonNullable<AttachVenueOptions['labels']>;
+  /** Hover and label options passed to `attachVenue`. Read when the venue is attached; later changes are ignored. */
+  attachOptions?: Pick<AttachVenueOptions, 'hover' | 'labelMinZoom' | 'labelLocales'>;
   onClick?: (event: VenueClickEvent) => void;
   onReady?: (controller: VenueMapController) => void;
   className?: string;
@@ -52,8 +54,8 @@ function useLatest<T>(value: T): { readonly current: T } {
 }
 
 function buildOptions(props: Latest): AttachVenueOptions {
-  const { Marker, levelId, theme, labels, cartography, wayfindTheme } = props;
-  const options: AttachVenueOptions = { Marker };
+  const { Marker, levelId, theme, labels, cartography, wayfindTheme, attachOptions } = props;
+  const options: AttachVenueOptions = { ...attachOptions, Marker };
   if (cartography) options.cartography = cartography === true && wayfindTheme !== undefined ? { theme: wayfindTheme } : cartography;
   if (levelId !== undefined) options.initialLevelId = levelId;
   if (theme !== undefined) options.theme = theme;
@@ -61,7 +63,7 @@ function buildOptions(props: Latest): AttachVenueOptions {
   return options;
 }
 
-type Latest = Pick<VenueMapViewProps, 'Marker' | 'levelId' | 'theme' | 'labels' | 'cartography' | 'wayfindTheme'>;
+type Latest = Pick<VenueMapViewProps, 'Marker' | 'levelId' | 'theme' | 'labels' | 'cartography' | 'wayfindTheme' | 'attachOptions'>;
 
 export function VenueMapView(props: Readonly<VenueMapViewProps>): React.JSX.Element {
   const { levelId, className, style, children } = props;

@@ -130,7 +130,20 @@ describe('controller', () => {
     expect(map.canvas.style.cursor).toBe('');
   });
 
-  it('hover can be switched off', () => {
+  it('controller: a hover predicate limits hover state and the pointer cursor', () => {
+    const other = venue.spacesOnLevel(level1.id).find((s) => s.id !== spaceId)!;
+    attach({ hover: (space) => space.id === spaceId });
+    map.setRendered([{ properties: { id: other.id } }]);
+    map.fire('mousemove', { point: {} });
+    expect(map.featureState.has(`${SOURCE_IDS.spaces}/${other.id}`)).toBe(false);
+    expect(map.canvas.style.cursor).toBe('');
+    map.setRendered([{ properties: { id: other.id } }, { properties: { id: spaceId } }]);
+    map.fire('mousemove', { point: {} });
+    expect(map.featureState.get(`${SOURCE_IDS.spaces}/${spaceId}`)).toEqual({ hover: true });
+    expect(map.canvas.style.cursor).toBe('pointer');
+  });
+
+  it('controller: hover false registers no move listener', () => {
     attach({ hover: false });
     expect(map.listeners.has('mousemove')).toBe(false);
   });

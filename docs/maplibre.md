@@ -37,6 +37,8 @@ attachVenue(map, venue, {
 
 `setSpaceState(spaceId, { selected, hover, color })` colours single spaces; `null` clears it.
 
+`hover` is `true` by default. Pass `false` for no hover, or a predicate `(space) => boolean` to highlight, and show the pointer cursor over, only the spaces it accepts; the first accepted space under the pointer wins. Clicks still report every space under the pointer. In React, pass `hover`, `labelMinZoom` and `labelLocales` through `VenueMapView`'s `attachOptions`; they are read when the venue is attached.
+
 ## 3D cartography and themes
 
 Pass `cartography: true` (or `{ theme }`) to draw the venue as lit, extruded blocks instead of flat fills. Create the map with `cartographyMapOptions()` spread into its options, which turns on antialiasing and raises the pitch limit to 75.
