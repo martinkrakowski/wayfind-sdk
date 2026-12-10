@@ -1,7 +1,7 @@
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { FeatureId, Space, Venue } from '@wayfind-sdk/core';
 import { heightOf } from '../geometry/derive.js';
-import { insetPolygon } from '../geometry/inset.js';
+import { insetPolygon } from '@wayfind-sdk/core/render-geometry';
 import { animate } from '../motion/animate.js';
 import { cubicBezier } from '../motion/easing.js';
 import type { MotionPolicy } from '../motion/policy.js';

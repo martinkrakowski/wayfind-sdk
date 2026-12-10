@@ -1,4 +1,5 @@
 import type { A11yMessages } from './a11y/describe.js';
+import type { QualityTier } from './quality/tiers.js';
 import type { ThemeInput, WayfindTheme } from './theme/types.js';
 import type { FeatureId, LevelId, Occupant, Space, SpaceCategory, Venue, VenuePoint } from '@wayfind-sdk/core';
 
@@ -20,7 +21,11 @@ export interface MapLike {
   easeTo(options: Record<string, unknown>): unknown;
   getZoom(): number;
   getMaxPitch(): number;
-  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null; setAttribute?(name: string, value: string): void };
+  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null;
+    setAttribute?(name: string, value: string): void;
+    addEventListener?(type: string, listener: (event: Event) => void): void;
+    removeEventListener?(type: string, listener: (event: Event) => void): void;
+  };
   getBounds(): { contains(lngLat: [number, number]): boolean };
   getBearing(): number;
   setPaintProperty(layerId: string, name: string, value: unknown): unknown;
@@ -32,6 +37,10 @@ export interface MapLike {
   removeImage(id: string): unknown;
   project(lngLat: [number, number]): { x: number; y: number };
   getPitch(): number;
+  /** Quality tiers and context-loss recovery use these when the map has them (maplibre-gl does). */
+  setPixelRatio?(ratio: number): unknown;
+  setLayerZoomRange?(layerId: string, minzoom: number, maxzoom: number): unknown;
+  triggerRepaint?(): unknown;
 }
 export interface MarkerLike { setLngLat(lngLat: [number, number]): unknown; addTo(map: any): unknown; remove(): unknown; getElement(): HTMLElement }
 export interface MarkerConstructorOptions {
@@ -127,6 +136,10 @@ export interface VenueMapController {
   getActiveTheme(): WayfindTheme | null;
   /** Switch theme without reloading the style. Throws in flat mode. */
   setTheme(theme: ThemeInput): void;
+  /** The tier in force, or null when `createQuality` has not been used. */
+  getQualityTier(): QualityTier | null;
+  /** Used by `createQuality` (`@wayfind-sdk/maplibre/quality`). */
+  setQualityTier(tier: QualityTier | null): void;
   getLevel(): LevelId;
   setLevel(levelId: LevelId): void;
   /**

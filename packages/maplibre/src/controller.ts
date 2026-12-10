@@ -9,6 +9,7 @@ import { pickSpaces, pointerTraits } from './interaction/picking.js';
 import type { PointerTraits } from './interaction/picking.js';
 import { LABEL_SOURCE_ID } from './labels/layers.js';
 import { LabelManager } from './labels/manager.js';
+import type { QualityTier } from './quality/tiers.js';
 import { MarkerManager } from './markers/MarkerManager.js';
 import { hereMarker } from './markers/presets.js';
 import { applyMarkerVariables } from './markers/styles.js';
@@ -73,6 +74,7 @@ class Controller implements VenueMapController {
   private level: LevelId;
   private destroyed = false;
   private readonly handlers: Handlers = { click: [], select: [], hover: [], levelchange: [], themechange: [] };
+  private qualityTier: QualityTier | null = null;
   private readonly markers: MarkerManager;
   private readonly labels: LabelManager | null;
   private here: MarkerHandle | null = null;
@@ -80,6 +82,7 @@ class Controller implements VenueMapController {
   private readonly spaceStates = new Map<FeatureId, SpaceState>();
   private hovered: FeatureId | undefined;
   private hitLayers: readonly string[];
+  /** Shared with the marker manager, which reads it on every query: a quality tier switches the checks off by emptying it. */
   private readonly occluders: string[];
   private levelLayersAdopted = false;
   private readonly listeners: Array<[string, (event: any) => void]> = [];
@@ -116,6 +119,23 @@ class Controller implements VenueMapController {
     if (options.interactive === false) return;
     this.listen('click', (event) => this.handleClick(event));
     if (options.hover !== false && this.pointer.fine) this.listen('mousemove', (event) => this.handleMove(event));
+  }
+
+  /**
+   * Set by `createQuality`. The `low` tier switches the marker occlusion checks off; tiers only go down, so they
+   * are never switched back on. (Pinned to `TIER_SETTINGS` by a test.)
+   */
+  setQualityTier(tier: QualityTier | null): void {
+    this.qualityTier = tier;
+    this.dropOcclusion();
+  }
+
+  private dropOcclusion(): void {
+    if (this.qualityTier === 'low') this.occluders.length = 0;
+  }
+
+  getQualityTier(): QualityTier | null {
+    return this.qualityTier;
   }
 
   /** Second construction step, called by `attachVenue`: starts the first-idle wait. */
@@ -197,6 +217,7 @@ class Controller implements VenueMapController {
     }
     this.hitLayers = layers.hit;
     this.occluders.splice(0, this.occluders.length, ...layers.occluders);
+    this.dropOcclusion();
   }
 
   setSpaceState(spaceId: FeatureId, state: SpaceState | null): void {

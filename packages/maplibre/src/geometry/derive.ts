@@ -1,8 +1,9 @@
 import type { Feature, MultiPolygon, Polygon } from 'geojson';
 import type { LevelId, Space, SpaceCategory, Venue } from '@wayfind-sdk/core';
+import { insetGeometry, readRenderGeometry } from '@wayfind-sdk/core/render-geometry';
+import type { RenderGeometrySection, RenderUnitSection } from '@wayfind-sdk/core/render-geometry';
 import { isExtruded } from '../theme/categories.js';
 import type { WayfindTheme } from '../theme/types.js';
-import { insetPolygon } from './inset.js';
 
 export interface UnitProps {
   id: string;
@@ -36,33 +37,40 @@ export function heightOf(space: Space, elevation: HeightTokens): number {
   return space.category === 'unit' ? elevation.unitHeight : elevation.navUnitHeight;
 }
 
-function insetGeometry(geometry: Geometry, metres: number): Geometry {
-  if (geometry.type === 'Polygon') return insetPolygon(geometry, metres) ?? geometry;
-  return { type: 'MultiPolygon', coordinates: geometry.coordinates.map((coordinates) => (insetPolygon({ type: 'Polygon', coordinates }, metres) ?? { coordinates }).coordinates) };
-}
-
-function unitFeature(space: Space, elevation: HeightTokens): Feature<Geometry, UnitProps> {
+function unitFeature(space: Space, elevation: HeightTokens, geometry: Geometry = space.geometry): Feature<Geometry, UnitProps> {
   const height = heightOf(space, elevation);
   return {
     type: 'Feature',
-    geometry: space.geometry,
+    geometry,
     properties: { id: space.id, levelId: space.levelId, category: space.category, height, extruded: height > 0 },
   };
 }
 
-function computeLevel(venue: Venue, levelId: LevelId, elevation: HeightTokens): LevelRenderGeometry {
+/** The precomputed shapes of a level when they describe exactly the venue's spaces on it; otherwise nothing. */
+function shapesOf(venue: Venue, section: RenderGeometrySection | undefined, levelId: LevelId): { floor?: Polygon; shapes: Map<string, RenderUnitSection>; rimWidthM: number } {
+  const level = section?.levels.find((l) => l.levelId === levelId);
+  const shapes = new Map((level?.units ?? []).map((unit) => [unit.id, unit]));
+  const spaces = venue.spacesOnLevel(levelId);
+  const exact = level !== undefined && shapes.size === spaces.length && spaces.every((space) => shapes.has(space.id));
+  return exact ? { floor: level.floor, shapes, rimWidthM: section?.rimWidthM ?? 0 } : { shapes: new Map(), rimWidthM: 0 };
+}
+
+/**
+ * One level's shapes. From the precomputed section where it matches the venue exactly, else derived from the
+ * venue's own footprints (the start-up path); a roof is inset again when its rim width differs from the theme's.
+ */
+function computeLevel(venue: Venue, levelId: LevelId, elevation: HeightTokens, section: RenderGeometrySection | undefined): LevelRenderGeometry {
   const level = venue.level(levelId);
   if (!level) throw new Error(`Unknown level: ${levelId}`);
-  const units = venue.spacesOnLevel(levelId).map((space) => unitFeature(space, elevation));
+  const { floor, shapes, rimWidthM } = shapesOf(venue, section, levelId);
+  const units = venue.spacesOnLevel(levelId).map((space) => unitFeature(space, elevation, shapes.get(space.id)?.geometry));
   const roofs = units
     .filter((unit) => unit.properties.extruded)
-    .map((unit): Feature<Geometry, UnitProps> => ({ ...unit, geometry: insetGeometry(unit.geometry, elevation.rimWidth) }));
-  return {
-    levelId,
-    floor: { type: 'Feature', geometry: level.geometry, properties: { id: level.id, levelId: level.id, ordinal: level.ordinal } },
-    units,
-    roofs,
-  };
+    .map((unit): Feature<Geometry, UnitProps> => {
+      const roof = shapes.get(unit.properties.id)?.roof;
+      return { ...unit, geometry: roof && rimWidthM === elevation.rimWidth ? roof : insetGeometry(unit.geometry, elevation.rimWidth) };
+    });
+  return { levelId, floor: { type: 'Feature', geometry: floor ?? level.geometry, properties: { id: level.id, levelId: level.id, ordinal: level.ordinal } }, units, roofs };
 }
 
 const memo = new WeakMap<Venue, Map<string, LevelRenderGeometry>>();
@@ -78,7 +86,7 @@ export function deriveLevelGeometry(venue: Venue, levelId: LevelId, theme: Pick<
   }
   let found = perVenue.get(key);
   if (!found) {
-    found = computeLevel(venue, levelId, theme.elevation);
+    found = computeLevel(venue, levelId, theme.elevation, readRenderGeometry(venue.source));
     perVenue.set(key, found);
   }
   return found;

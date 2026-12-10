@@ -1,5 +1,6 @@
 import type { LevelId } from '@wayfind-sdk/core';
 import type { WayfindTheme } from '../theme/types.js';
+import { ROUTE_CHEVRON_MIN_ZOOM } from '../style/lod.js';
 import { CHEVRON_BOX_PX, CHEVRON_IMAGE_ID } from './chevron.js';
 
 export const ROUTE_SOURCE_IDS = { line: 'wf-route', remaining: 'wf-route-remaining' } as const;
@@ -134,6 +135,6 @@ export function buildRouteLayers(theme: WayfindTheme, look: RouteLookState, opti
     ...extra,
   });
   const under = [make('glow', line), make('casing', line), make('solid', line), make('line', line), make('sheen', line)];
-  if (options.chevrons) under.push(make('chevrons', remaining, { minzoom: 18 }));
+  if (options.chevrons) under.push(make('chevrons', remaining, { minzoom: ROUTE_CHEVRON_MIN_ZOOM }));
   return { under, over: [make('xray', remaining)] };
 }

@@ -28,6 +28,11 @@ export const ENTRIES = {
     entry: join(root, 'packages/maplibre/src/interaction/index.ts'),
     externals: ['maplibre-gl', '@wayfind-sdk/core'],
   },
+  // Quality tiers, the frame-time governor and context-loss recovery. Its own entry so the maplibre entry stays small.
+  'maplibre/quality': {
+    entry: join(root, 'packages/maplibre/src/quality/index.ts'),
+    externals: ['maplibre-gl', '@wayfind-sdk/core'],
+  },
 };
 
 /** Gzipped size in bytes of the minified ESM bundle of `entry`. */

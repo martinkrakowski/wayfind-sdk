@@ -26,7 +26,10 @@
     "test:a11y": "playwright test -c tests/a11y/playwright.config.ts",
     "test:visual": "playwright test -c tests/visual/playwright.config.ts",
     "test:visual:docker": "bash scripts/visual-docker.sh",
-    "test:visual:update": "bash scripts/visual-docker.sh --update-snapshots"
+    "test:visual:update": "bash scripts/visual-docker.sh --update-snapshots",
+    "perf:geometry": "node scripts/perf/geometry.mjs",
+    "perf:tour": "node scripts/perf/tour.mjs",
+    "perf:first-render": "node scripts/perf/first-render.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

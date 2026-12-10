@@ -274,11 +274,16 @@ export class FloorController {
 
   // ---- looks ----
 
+  /** The quality tier in force can switch ghost floors off (`low`). Read whenever the looks are worked out. */
+  private tierAllowsGhosts(): boolean {
+    return this.controller.getQualityTier?.() !== 'low';
+  }
+
   /** What every level should show now: the active level whole, its neighbours as ghosts, or all levels dimmed when stacked. */
   private targets(): Map<LevelId, LevelLook> {
     const { opacity } = this.theme;
     const { below, above } = neighbours(this.venue, this.active);
-    const wantBelow = !this.stacked && this.options.ghostFloors !== false;
+    const wantBelow = !this.stacked && this.options.ghostFloors !== false && this.tierAllowsGhosts();
     const wantAbove = !this.stacked && this.options.ghostAbove === true;
     return new Map(
       this.venue.levels.map((level) => {

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { createQuality } from '../src/quality/create.js';
+import { TIER_SETTINGS } from '../src/quality/tiers.js';
 import { parseVenue } from '@wayfind-sdk/core';
 import { harbourMall } from '@wayfind-sdk/fixtures';
 import { FakeMap, FakeMarker } from '../src/testing/index.js';
@@ -246,5 +248,50 @@ describe('controller, 3D cartography', () => {
     expect(map.layers.size).toBe(0);
     expect(map.sources.size).toBe(0);
     expect(map.listenerCount()).toBe(0);
+  });
+});
+
+describe('controller quality', () => {
+  it('has no tier until createQuality is used', () => {
+    const controller = attach();
+    expect(controller.getQualityTier()).toBeNull();
+    expect(callsOf('setPixelRatio')).toHaveLength(0);
+  });
+
+  it('applies a fixed tier and reports it', () => {
+    const controller = attach({ cartography: true });
+    const quality = createQuality(controller, 'low');
+    expect(controller.getQualityTier()).toBe('low');
+    expect(quality.tier).toBe('low');
+    expect(callsOf('setPixelRatio')).toHaveLength(1);
+  });
+
+  it('keeps the tiers\' literal switches in step with their settings', () => {
+    // The controller and the floor controller test for `low` by name; this fails if a tier changes without them.
+    expect(Object.entries(TIER_SETTINGS).filter(([, s]) => !s.markerOcclusion || !s.ghostFloors).map(([name]) => name)).toEqual(['low']);
+  });
+
+  it.each([
+    ['high', 1],
+    ['low', 0],
+  ] as const)('on %s asks the map %i times whether a block hides a marker', (tier, queries) => {
+    const controller = attach({ cartography: true });
+    createQuality(controller, tier);
+    const before = callsOf('queryRenderedFeatures').length;
+    controller.addMarker({ at: { position: unit1.center, levelId: level1.id }, element: document.createElement('div') });
+    expect(callsOf('queryRenderedFeatures').length - before).toBe(queries);
+  });
+
+  it('restores quality effects after the WebGL context comes back, and stops listening on dispose', () => {
+    const canvas = document.createElement('canvas');
+    (map as unknown as { canvas: unknown }).canvas = canvas;
+    const quality = createQuality(attach({ cartography: true }), 'balanced');
+    const before = callsOf('setPixelRatio').length;
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(callsOf('setPixelRatio')).toHaveLength(before + 1);
+    expect(callsOf('triggerRepaint')).toHaveLength(1);
+    quality.dispose();
+    canvas.dispatchEvent(new Event('webglcontextrestored'));
+    expect(callsOf('triggerRepaint')).toHaveLength(1);
   });
 });

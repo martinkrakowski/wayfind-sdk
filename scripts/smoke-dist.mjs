@@ -26,12 +26,15 @@ async function consume() {
     if (maneuvers.length === 0) fail(`route (accessible=${accessible}) produced no manoeuvres`);
   }
   await import('@wayfind-sdk/core/testing');
+  await import('@wayfind-sdk/core/render-geometry');
   const maplibre = await import('@wayfind-sdk/maplibre');
   await import('@wayfind-sdk/maplibre/testing');
   const floors = await import('@wayfind-sdk/maplibre/floors');
   if (typeof floors.createFloorController !== 'function') fail('the floors entry exports no createFloorController');
   const interaction = await import('@wayfind-sdk/maplibre/interaction');
   if (typeof interaction.createInteraction !== 'function') fail('maplibre/interaction does not export createInteraction');
+  const quality = await import('@wayfind-sdk/maplibre/quality');
+  if (typeof quality.createQuality !== 'function') fail('maplibre/quality does not export createQuality');
   const react = await import('@wayfind-sdk/react');
   if (Object.keys(maplibre).length === 0 || Object.keys(react).length === 0) fail('an entry point exports nothing');
   console.log('smoke-dist: ok');

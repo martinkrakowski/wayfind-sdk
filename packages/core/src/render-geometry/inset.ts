@@ -1,4 +1,4 @@
-import type { Polygon, Position } from 'geojson';
+import type { MultiPolygon, Polygon, Position } from 'geojson';
 
 type Pt = readonly [x: number, y: number];
 
@@ -156,5 +156,16 @@ export function insetPolygon(polygon: Polygon, metres: number): Polygon | null {
       const first = geo[0];
       return first ? [...geo, first] : geo;
     }),
+  };
+}
+
+type AreaGeometry = Polygon | MultiPolygon;
+
+/** `insetPolygon` for a polygon or a multipolygon; a part that cannot be inset keeps its original footprint. */
+export function insetGeometry<G extends AreaGeometry>(geometry: G, metres: number): AreaGeometry {
+  if (geometry.type === 'Polygon') return insetPolygon(geometry, metres) ?? geometry;
+  return {
+    type: 'MultiPolygon',
+    coordinates: geometry.coordinates.map((coordinates) => (insetPolygon({ type: 'Polygon', coordinates }, metres) ?? { coordinates }).coordinates),
   };
 }

@@ -6,9 +6,10 @@ const FIXTURE = new URL('../../fixtures/venues/harbour-mall.venue.geojson', impo
 const mall = (): { features: { properties: Record<string, unknown> }[] } =>
   JSON.parse(readFileSync(FIXTURE, 'utf8')) as { features: { properties: Record<string, unknown> }[] };
 
-interface Result { code: number; out: string[]; err: string[] }
+interface Result { code: number; out: string[]; err: string[]; written: Record<string, string> }
 
 async function exec(argv: string[], files: Record<string, string>): Promise<Result> {
+  const written: Record<string, string> = {};
   const out: string[] = [];
   const err: string[] = [];
   const io: CliIo = {
@@ -16,10 +17,14 @@ async function exec(argv: string[], files: Record<string, string>): Promise<Resu
       const text = files[path];
       return text === undefined ? Promise.reject(new Error('ENOENT')) : Promise.resolve(text);
     },
+    writeFile: (path, text) => {
+      written[path] = text;
+      return Promise.resolve();
+    },
     stdout: (line) => out.push(line),
     stderr: (line) => err.push(line),
   };
-  return { code: await run(argv, io), out, err };
+  return { code: await run(argv, io), out, err, written };
 }
 
 const good = { 'mall.json': JSON.stringify(mall()) };
@@ -111,5 +116,23 @@ describe('cli', () => {
     expect((await exec(['--help'], {})).out.join('\n')).toContain('Usage:');
     expect((await exec(['--version'], {})).code).toBe(0);
     expect((await exec(['validate', '--bogus'], {})).code).toBe(2);
+  });
+
+  it('build-venue writes the venue with a render-geometry section that validates and parses', async () => {
+    const r = await exec(['build-venue', 'mall.json', 'built.json'], good);
+    expect(r.code).toBe(0);
+    expect(r.out[0]).toMatch(/^Wrote built\.json: render geometry for \d+ levels/);
+    const built = JSON.parse(r.written['built.json'] ?? '{}') as { renderGeometry?: { version: number; levels: unknown[] } };
+    expect(built.renderGeometry?.version).toBe(1);
+    expect(built.renderGeometry?.levels.length).toBeGreaterThan(0);
+    expect((await exec(['validate', 'built.json'], { 'built.json': r.written['built.json'] ?? '' })).code).toBe(0);
+  });
+
+  it('build-venue refuses an invalid venue, a missing output and a bad tolerance', async () => {
+    const invalid = await exec(['build-venue', 'b.json', 'out.json'], { 'b.json': broken() });
+    expect(invalid.code).toBe(1);
+    expect(invalid.written).toEqual({});
+    expect((await exec(['build-venue', 'mall.json'], good)).code).toBe(2);
+    expect((await exec(['build-venue', 'mall.json', 'o.json', '--tolerance', '-1'], good)).code).toBe(2);
   });
 });

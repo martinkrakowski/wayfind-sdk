@@ -154,6 +154,21 @@ export class FakeMap implements MapLike {
     return this.canvas;
   }
 
+  setPixelRatio(ratio: number): unknown {
+    this.record('setPixelRatio', [ratio]);
+    return this;
+  }
+  setLayerZoomRange(layerId: string, minzoom: number, maxzoom: number): unknown {
+    this.record('setLayerZoomRange', [layerId, minzoom, maxzoom]);
+    const layer = this.layers.get(layerId);
+    if (layer) Object.assign(layer, { minzoom, maxzoom });
+    return this;
+  }
+  triggerRepaint(): unknown {
+    this.record('triggerRepaint', []);
+    return this;
+  }
+
   /** Call every listener registered for `type`. */
   fire(type: string, event: unknown = {}): void {
     for (const listener of Array.from(this.listeners.get(type) ?? [])) listener(event);

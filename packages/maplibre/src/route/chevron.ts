@@ -21,7 +21,7 @@ export function drawChevron(theme: WayfindTheme, doc: Document | undefined = glo
   const ratio = CHEVRON_PIXEL_RATIO;
   canvas.width = Math.round(theme.route.chevronSpacingPx * ratio);
   canvas.height = CHEVRON_BOX_PX * ratio;
-  const context = canvas.getContext('2d');
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
   const cx = canvas.width / 2;
   const cy = canvas.height / 2;
