@@ -30,6 +30,8 @@ async function consume() {
   await import('@wayfind-sdk/maplibre/testing');
   const floors = await import('@wayfind-sdk/maplibre/floors');
   if (typeof floors.createFloorController !== 'function') fail('the floors entry exports no createFloorController');
+  const interaction = await import('@wayfind-sdk/maplibre/interaction');
+  if (typeof interaction.createInteraction !== 'function') fail('maplibre/interaction does not export createInteraction');
   const react = await import('@wayfind-sdk/react');
   if (Object.keys(maplibre).length === 0 || Object.keys(react).length === 0) fail('an entry point exports nothing');
   console.log('smoke-dist: ok');

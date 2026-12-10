@@ -14,6 +14,7 @@ export const LAYER_ORDER = [
   'wf-unit-wall',
   'wf-unit-roof-lod',
   'wf-unit-roof',
+  'wf-unit-focus',
   'slot:route-over',
   'slot:connectors',
   'wf-label-unit',

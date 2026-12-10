@@ -56,6 +56,8 @@ export interface WayfindTheme {
     dropOffsetPx: readonly [number, number];
     dropOpacity: number;
   };
+  /** Selection lift and the keyboard focus ring, in metres, and the lift's duration. */
+  interaction: { liftM: number; liftMs: number; focusRingWidthM: number; focusRingRaiseM: number };
   opacity: { ghostBelow: number; ghostAbove: number; xray: number; stackedInactive: number };
   route: {
     widthStops: ReadonlyArray<readonly [zoom: number, px: number]>;

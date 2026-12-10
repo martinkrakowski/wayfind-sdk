@@ -13,7 +13,7 @@ describe('layerOrder', () => {
   it('lists the stack bottom to top with reserved slots', () => {
     expect(layerOrder()).toEqual([
       'wf-background', 'wf-floor', 'wf-floor-edge', 'wf-unit-flat', 'wf-unit-contact', 'wf-unit-drop', 'wf-unit-footprint',
-      'slot:route-under', 'wf-unit-wall', 'wf-unit-roof-lod', 'wf-unit-roof',
+      'slot:route-under', 'wf-unit-wall', 'wf-unit-roof-lod', 'wf-unit-roof', 'wf-unit-focus',
       'slot:route-over', 'slot:connectors',
       'wf-label-unit', 'wf-label-amenity', 'wf-label-entrance', 'wf-label-pinned', 'wf-label-blockers',
     ]);

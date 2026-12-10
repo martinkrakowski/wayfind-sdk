@@ -4,6 +4,9 @@ import { resolveTheme } from './theme.js';
 import { heightOf } from './geometry/derive.js';
 import { isExtruded } from './theme/categories.js';
 import { lightTheme } from './theme/light.js';
+import type { A11yMessages } from './a11y/describe.js';
+import { pickSpaces, pointerTraits } from './interaction/picking.js';
+import type { PointerTraits } from './interaction/picking.js';
 import { LABEL_SOURCE_ID } from './labels/layers.js';
 import { LabelManager } from './labels/manager.js';
 import { MarkerManager } from './markers/MarkerManager.js';
@@ -16,6 +19,8 @@ import { applyThemeToMap, cartographyPresentation, flatPresentation, venueThemeO
 import type { Presentation } from './presentation.js';
 import type {
   AttachVenueOptions,
+  Interaction,
+  InteractionHost,
   HereOptions,
   LevelLayers,
   MapLike,
@@ -23,12 +28,15 @@ import type {
   MarkerLike,
   MarkerOptions,
   SpaceState,
+  UnitEvent,
   VenueClickEvent,
   VenueMapController,
 } from './types.js';
 
 type Handlers = {
   click: Array<(event: VenueClickEvent) => void>;
+  select: Array<(event: UnitEvent) => void>;
+  hover: Array<(event: UnitEvent) => void>;
   levelchange: Array<(event: { levelId: LevelId; previous: LevelId }) => void>;
   themechange: Array<(event: { theme: WayfindTheme }) => void>;
 };
@@ -58,12 +66,13 @@ function cartographyTheme(options: AttachVenueOptions): WayfindTheme | null {
 
 class Controller implements VenueMapController {
   theme;
+  readonly messages: Partial<A11yMessages>;
   ready: Promise<void> = Promise.resolve();
   private wayfindTheme: WayfindTheme | null;
   private readonly presentation: Presentation;
   private level: LevelId;
   private destroyed = false;
-  private readonly handlers: Handlers = { click: [], levelchange: [], themechange: [] };
+  private readonly handlers: Handlers = { click: [], select: [], hover: [], levelchange: [], themechange: [] };
   private readonly markers: MarkerManager;
   private readonly labels: LabelManager | null;
   private here: MarkerHandle | null = null;
@@ -74,6 +83,8 @@ class Controller implements VenueMapController {
   private readonly occluders: string[];
   private levelLayersAdopted = false;
   private readonly listeners: Array<[string, (event: any) => void]> = [];
+  private readonly interaction: Interaction | null;
+  private readonly pointer: PointerTraits = pointerTraits();
 
   constructor(
     readonly map: MapLike,
@@ -100,8 +111,11 @@ class Controller implements VenueMapController {
     this.labels = this.wayfindTheme && options.labels ? this.createLabels(this.wayfindTheme) : null;
     this.rebuildLabels();
     this.listen('zoom', () => this.updateLabelVisibility());
+    this.messages = options.messages ?? {};
+    this.interaction = options.interaction?.(this.interactionHost()) ?? null;
+    if (options.interactive === false) return;
     this.listen('click', (event) => this.handleClick(event));
-    if (options.hover !== false) this.listen('mousemove', (event) => this.handleMove(event));
+    if (options.hover !== false && this.pointer.fine) this.listen('mousemove', (event) => this.handleMove(event));
   }
 
   /** Second construction step, called by `attachVenue`: starts the first-idle wait. */
@@ -126,6 +140,7 @@ class Controller implements VenueMapController {
     applyThemeToMap(this.map, next);
     this.labels?.setTheme(next);
     this.applyMarkerTheme(next);
+    this.interaction?.themeChanged();
     for (const handler of this.handlers.themechange.slice()) handler({ theme: next });
   }
 
@@ -140,6 +155,39 @@ class Controller implements VenueMapController {
     this.rebuildLabels();
     this.markers.refresh();
     for (const handler of this.handlers.levelchange.slice()) handler({ levelId, previous });
+    this.interaction?.levelChanged(levelId);
+  }
+
+  select(unitId: FeatureId | null): void {
+    this.needInteraction().select(unitId);
+  }
+
+  getSelected(): FeatureId | null {
+    return this.needInteraction().selected;
+  }
+
+  setFocusedUnit(unitId: FeatureId | null): void {
+    this.needInteraction().focus(unitId);
+  }
+
+  getFocusedUnit(): FeatureId | null {
+    return this.needInteraction().focused;
+  }
+
+  setDisabled(unitIds: readonly FeatureId[]): void {
+    this.needInteraction().setDisabled(unitIds);
+  }
+
+  getUnitsInView(): Array<{ id: FeatureId; name: string }> {
+    return this.needInteraction().unitsInView();
+  }
+
+  announce(text: string): void {
+    this.interaction?.announce(text);
+  }
+
+  announceStep(index: number, count: number, text: string): void {
+    this.interaction?.announceStep(index, count, text);
   }
 
   useLevelLayers(layers: LevelLayers): void {
@@ -188,9 +236,10 @@ class Controller implements VenueMapController {
   }
 
   on(type: 'click', handler: (event: VenueClickEvent) => void): () => void;
+  on(type: 'select' | 'hover', handler: (event: UnitEvent) => void): () => void;
   on(type: 'levelchange', handler: (event: { levelId: LevelId; previous: LevelId }) => void): () => void;
   on(type: 'themechange', handler: (event: { theme: WayfindTheme }) => void): () => void;
-  on(type: 'click' | 'levelchange' | 'themechange', handler: (event: any) => void): () => void {
+  on(type: keyof Handlers, handler: (event: any) => void): () => void {
     const list: Array<(event: any) => void> = this.handlers[type];
     list.push(handler);
     return () => {
@@ -204,6 +253,7 @@ class Controller implements VenueMapController {
     this.destroyed = true;
     for (const [type, listener] of this.listeners) this.map.off(type, listener);
     this.listeners.length = 0;
+    this.interaction?.destroy();
     this.markers.destroy();
     this.here = null;
     this.labels?.destroy();
@@ -211,11 +261,29 @@ class Controller implements VenueMapController {
     this.labelMarkers = [];
     for (const id of [...this.presentation.layerIds].reverse()) if (this.map.getLayer(id)) this.map.removeLayer(id);
     for (const id of this.presentation.sourceIds) if (this.map.getSource(id)) this.map.removeSource(id);
-    this.handlers.click.length = 0;
-    this.handlers.levelchange.length = 0;
-    this.handlers.themechange.length = 0;
+    for (const list of Object.values(this.handlers)) list.length = 0;
     this.spaceStates.clear();
     this.hovered = undefined;
+  }
+
+  private needInteraction(): Interaction {
+    if (!this.interaction) throw new Error('Needs the interaction option (createInteraction)');
+    return this.interaction;
+  }
+
+  private interactionHost(): InteractionHost {
+    return {
+      map: this.map,
+      venue: this.venue,
+      options: this.options,
+      theme: () => this.wayfindTheme,
+      setState: (id, state) => this.setStateEverywhere(id, state),
+      getLevel: () => this.level,
+      setLevel: (levelId) => this.setLevel(levelId),
+      emit: (_type, event) => {
+        for (const handler of this.handlers.select.slice()) handler(event);
+      },
+    };
   }
 
   private resolveInitialLevel(): LevelId {
@@ -328,14 +396,7 @@ class Controller implements VenueMapController {
   // ---- pointer events ----
 
   private spacesAt(event: { point?: unknown }): Space[] {
-    const features = this.map.queryRenderedFeatures(event.point, { layers: [...this.hitLayers] });
-    const spaces: Space[] = [];
-    for (const feature of features) {
-      const id = feature.properties?.id;
-      const space = typeof id === 'string' ? this.venue.space(id) : undefined;
-      if (space && !spaces.includes(space)) spaces.push(space);
-    }
-    return spaces;
+    return pickSpaces(this.map, this.venue, this.hitLayers, event.point, this.pointer.tolerancePx);
   }
 
   private occupantsOf(spaces: readonly Space[]): Occupant[] {
@@ -353,27 +414,27 @@ class Controller implements VenueMapController {
     const point: VenuePoint = { position: [event.lngLat.lng, event.lngLat.lat], levelId: this.level };
     const payload: VenueClickEvent = { point, spaces, occupants: this.occupantsOf(spaces) };
     for (const handler of this.handlers.click.slice()) handler(payload);
+    if (this.options.selectOnClick === true) this.interaction?.select(spaces.find((space) => !this.interaction?.isDisabled(space.id))?.id ?? null);
   }
 
   private handleMove(event: { point?: unknown }): void {
     const { hover } = this.options;
-    const spaces = this.spacesAt(event);
-    const top = typeof hover === 'function' ? spaces.find((space) => hover(space)) : spaces[0];
-    if (top?.id !== this.hovered) {
-      this.clearHover();
-      if (top) {
-        this.hovered = top.id;
-        this.setStateEverywhere(top.id, { hover: true });
-      }
-    }
+    const usable = this.spacesAt(event).filter((space) => !this.interaction?.isDisabled(space.id));
+    const top = typeof hover === 'function' ? usable.find((space) => hover(space)) : usable[0];
+    this.setHovered(top?.id);
     this.map.getCanvas().style.cursor = top ? 'pointer' : '';
   }
 
+  private setHovered(id: FeatureId | undefined): void {
+    if (id === this.hovered) return;
+    if (this.hovered !== undefined) this.setStateEverywhere(this.hovered, { hover: false });
+    this.hovered = id;
+    if (id !== undefined) this.setStateEverywhere(id, { hover: true });
+    for (const handler of this.handlers.hover.slice()) handler({ unitId: id ?? null });
+  }
+
   private clearHover(): void {
-    if (this.hovered !== undefined) {
-      this.setStateEverywhere(this.hovered, { hover: false });
-      this.hovered = undefined;
-    }
+    this.setHovered(undefined);
     this.map.getCanvas().style.cursor = '';
   }
 }

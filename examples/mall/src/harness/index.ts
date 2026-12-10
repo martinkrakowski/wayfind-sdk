@@ -7,6 +7,7 @@ import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRo
 import { createFloorController } from '@wayfind-sdk/maplibre/floors';
 import type { FloorController } from '@wayfind-sdk/maplibre/floors';
 import type { CameraDirector, RouteController } from '@wayfind-sdk/maplibre';
+import { createInteraction } from '@wayfind-sdk/maplibre/interaction';
 import type { MarkerConstructor, MarkerHandle, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
 import fontUrl from '../../../../packages/maplibre/fonts/wayfind-sans.woff2?url';
 import { findScene, SCENES } from './scenes.js';
@@ -101,9 +102,11 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
   let venueKind: Scene['venue'] = 'greenfield';
   let labelsOn = false;
   let floorsMode: 'single' | 'stacked' | undefined;
-  let theme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
+  /** The theme the URL asked for; a scene that fixes its own theme is undone on the next scene. */
+  let baseTheme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
+  let sceneTheme: ThemeInput | undefined;
   const attach = (): VenueMapController =>
-    attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme }, hover: false, labels: labelsOn });
+    attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme: baseTheme }, hover: false, labels: labelsOn, interaction: createInteraction, reducedMotion: true });
   let controller = attach();
   let route = createRouteController(controller, { reducedMotion: true });
   let floors: FloorController | null = null;
@@ -114,6 +117,21 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
     return created;
   };
   let sceneMarkers: MarkerHandle[] = [];
+  let sceneHover: string | undefined;
+
+  const showSceneStates = (scene: Scene): void => {
+    if (sceneHover) controller.setSpaceState(sceneHover, { hover: false });
+    sceneHover = scene.hover;
+    if (sceneHover) controller.setSpaceState(sceneHover, { hover: true });
+    controller.select(scene.selected ?? null);
+    controller.setFocusedUnit(scene.focus ?? null);
+  };
+
+  const showSceneTheme = (scene: Scene): void => {
+    const wanted = scene.theme ?? baseTheme;
+    if (wanted !== (sceneTheme ?? baseTheme)) controller.setTheme(wanted);
+    sceneTheme = scene.theme;
+  };
 
   const placeSceneMarkers = (scene: Scene): void => {
     for (const handle of sceneMarkers) handle.remove();
@@ -161,6 +179,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
         venueKind = scene.venue;
         labelsOn = wantLabels;
         floorsMode = wantFloors;
+        sceneHover = undefined;
+        sceneTheme = undefined;
         controller = attach();
         camera.destroy();
         camera = attachCamera(controller, { map });
@@ -173,6 +193,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
         api.venue = venue;
       }
       if (scene.levelId !== undefined) await (floors ? floors.setFloor(scene.levelId, { animate: false }) : Promise.resolve(controller.setLevel(scene.levelId)));
+      showSceneTheme(scene);
+      showSceneStates(scene);
       showSceneRoute(scene);
       placeSceneMarkers(scene);
       const { centre, zoom, bearing, pitch } = scene.camera;
@@ -184,7 +206,8 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
       }
     },
     async setTheme(next) {
-      theme = next;
+      baseTheme = next;
+      sceneTheme = undefined;
       controller.setTheme(next);
       await api.ready();
     },

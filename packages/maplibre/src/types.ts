@@ -1,3 +1,4 @@
+import type { A11yMessages } from './a11y/describe.js';
 import type { ThemeInput, WayfindTheme } from './theme/types.js';
 import type { FeatureId, LevelId, Occupant, Space, SpaceCategory, Venue, VenuePoint } from '@wayfind-sdk/core';
 
@@ -19,7 +20,9 @@ export interface MapLike {
   easeTo(options: Record<string, unknown>): unknown;
   getZoom(): number;
   getMaxPitch(): number;
-  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null };
+  getCanvas(): { style: { cursor: string }; parentElement?: HTMLElement | null; setAttribute?(name: string, value: string): void };
+  getBounds(): { contains(lngLat: [number, number]): boolean };
+  getBearing(): number;
   setPaintProperty(layerId: string, name: string, value: unknown): unknown;
   setLight(light: Record<string, unknown>): unknown;
   setLayoutProperty(layerId: string, name: string, value: unknown): unknown;
@@ -53,6 +56,8 @@ export interface VenueTheme {
 }
 export interface SpaceState { selected?: boolean; hover?: boolean; color?: string | null }
 export interface VenueClickEvent { point: VenuePoint; spaces: Space[]; occupants: Occupant[] }
+/** `select` and `hover` events: the unit now selected or hovered, or null. */
+export interface UnitEvent { unitId: FeatureId | null }
 export interface MarkerHandle { setPoint(at: VenuePoint): void; remove(): void }
 /** `always` is never hidden or faded; `high` wins a screen collision over `normal`. */
 export type MarkerRank = 'always' | 'high' | 'normal';
@@ -91,6 +96,21 @@ export interface AttachVenueOptions {
    * `cartographyMapOptions()` so antialiasing and the pitch limit are set.
    */
   cartography?: boolean | CartographyOptions;
+  /**
+   * Selection, keyboard focus, disabled units, the live region and the extra keys. Pass `createInteraction` from
+   * `@wayfind-sdk/maplibre/interaction`; it lives in its own entry point so the core entry stays small. `VenueMapView` passes it.
+   */
+  interaction?: InteractionFactory;
+  /** false: no pointer hover, click or keyboard handling; the map only displays. Default true. */
+  interactive?: boolean;
+  /** true: a click selects the unit under the pointer (and an empty click clears the selection). Default false: a click only reports. */
+  selectOnClick?: boolean;
+  /** Reword or translate what the map announces and labels itself with. */
+  messages?: Partial<A11yMessages>;
+  /** The map's accessible name. Default: the venue's name through `messages.mapLabel`. */
+  ariaLabel?: string;
+  /** Selection lift without animation. Default: the prefers-reduced-motion media query. */
+  reducedMotion?: boolean;
 }
 export interface CartographyOptions {
   /** A theme object, or `light`, `dark`, `high-contrast`, or `auto` (follows the OS). Default `auto`. */
@@ -114,6 +134,25 @@ export interface VenueMapController {
    * covering markers. After this, `setLevel` no longer changes any layer filter. Call again to change the layers.
    */
   useLevelLayers(layers: LevelLayers): void;
+  /**
+   * Select a unit (a space id), or clear the selection with null: it lifts, is announced and `select` fires. A disabled
+   * unit cannot be selected. Needs the `interaction` option, as do the other methods below up to `announce`.
+   */
+  select(unitId: FeatureId | null): void;
+  getSelected(): FeatureId | null;
+  /** Give a unit keyboard focus: a ring is drawn around it and the map pans to it when it is out of view. null removes the ring. */
+  setFocusedUnit(unitId: FeatureId | null): void;
+  getFocusedUnit(): FeatureId | null;
+  /** Units that cannot be hovered or selected and are drawn in the disabled colour. Replaces the previous set. */
+  setDisabled(unitIds: readonly FeatureId[]): void;
+  /** Named, listable units on the current floor whose centre is in view, sorted by name. The list `MapUnitList` shows. */
+  getUnitsInView(): Array<{ id: FeatureId; name: string }>;
+  /** Say something through the map's polite live region. Does nothing without the `interaction` option. */
+  announce(text: string): void;
+  /** Say that route step `index` (0-based) of `count` is shown. Does nothing without the `interaction` option. */
+  announceStep(index: number, count: number, text: string): void;
+  /** The `messages` given to `attachVenue`: only the overrides. Merge them over `DEFAULT_MESSAGES`. */
+  readonly messages: Partial<A11yMessages>;
   setSpaceState(spaceId: FeatureId, state: SpaceState | null): void;
   addMarker(options: MarkerOptions): MarkerHandle;
   /** The "you are here" marker: a floor-aligned pulse ring that is never hidden. `null` removes it. */
@@ -123,6 +162,7 @@ export interface VenueMapController {
   /** Multiplies label text size and amenity icon size (1 is the theme's size). Needs `cartography` and `labels`. */
   setLabelScale(scale: number): void;
   on(type: 'click', handler: (event: VenueClickEvent) => void): () => void;
+  on(type: 'select' | 'hover', handler: (event: UnitEvent) => void): () => void;
   on(type: 'levelchange', handler: (event: { levelId: LevelId; previous: LevelId }) => void): () => void;
   on(type: 'themechange', handler: (event: { theme: WayfindTheme }) => void): () => void;
   destroy(): void;
@@ -134,3 +174,35 @@ export interface CameraOptions {
   reducedMotion?: boolean;
 }
 export interface RouteOverlayOptions { showTransfers?: boolean; showDestination?: boolean }
+
+/** What an interaction module is given by the controller. */
+export interface InteractionHost {
+  readonly map: MapLike;
+  readonly venue: Venue;
+  readonly options: AttachVenueOptions;
+  /** The active 3D theme, or null in flat mode. */
+  theme(): WayfindTheme | null;
+  /** Write feature state for a space on every source that carries it. */
+  setState(id: FeatureId, state: Record<string, unknown>): void;
+  getLevel(): LevelId;
+  setLevel(levelId: LevelId): void;
+  emit(type: 'select', event: UnitEvent): void;
+}
+
+export interface Interaction {
+  readonly selected: FeatureId | null;
+  readonly focused: FeatureId | null;
+  isDisabled(id: FeatureId): boolean;
+  select(unitId: FeatureId | null): void;
+  focus(unitId: FeatureId | null): void;
+  setDisabled(unitIds: readonly FeatureId[]): void;
+  unitsInView(): Array<{ id: FeatureId; name: string }>;
+  announce(text: string): void;
+  announceStep(index: number, count: number, text: string): void;
+  /** The floor changed to `levelId`. */
+  levelChanged(levelId: LevelId): void;
+  /** The theme changed. */
+  themeChanged(): void;
+  destroy(): void;
+}
+export type InteractionFactory = (host: InteractionHost) => Interaction;

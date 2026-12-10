@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { SCENES } from '../../examples/mall/src/harness/scenes.js';
+import { isInteractionScene, SCENES } from '../../examples/mall/src/harness/scenes.js';
 import { createTheme, darkTheme, lightTheme } from '../../packages/maplibre/src/theme/index.js';
 import type { WayfindTheme } from '../../packages/maplibre/src/theme/index.js';
 import { columnPixels, contrast, deltaE, openScene, pixelAt, projectedCentre, projectedCorners, rowPixels, runsOf } from './sample.js';
@@ -30,7 +30,7 @@ async function moveCamera(page: Page, camera: { zoom: number; pitch: number; bea
 // ---- Goldens (pixel comparison). Only inside the pinned container; see Dockerfile. ----
 test.describe('goldens', () => {
   skipOutsideContainer();
-  for (const scene of SCENES.filter((s) => s.route === undefined && !s.labels)) {
+  for (const scene of SCENES.filter((s) => s.route === undefined && !s.labels && !isInteractionScene(s))) {
     for (const scheme of SCHEMES) {
       // Every scene at 1280x800; scenes marked `phone` also at 390x844, DPR 2.
       const variants = scene.phone ? ['', ' @phone'] : [''];

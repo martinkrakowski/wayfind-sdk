@@ -1,4 +1,4 @@
-import { buildManeuvers } from '@wayfind-sdk/core';
+import { buildManeuvers, formatManeuver } from '@wayfind-sdk/core';
 import type { LngLat, Maneuver, Route, Space } from '@wayfind-sdk/core';
 import { cubicBezier, peakSlope } from '../motion/easing.js';
 import { MotionPolicy } from '../motion/policy.js';
@@ -153,6 +153,7 @@ export class CameraDirector {
   frameStep(stepIndex: number, options: { view?: StepView; animate?: boolean } = {}): Promise<void> {
     const step = this.steps[stepIndex];
     if (!step) return Promise.reject(new RangeError(`Step ${stepIndex} is out of range (0..${this.steps.length - 1})`));
+    this.controller.announceStep(stepIndex, this.steps.length, formatManeuver(step, { venue: this.controller.venue }));
     return this.remember(options.animate, () => this.fit(this.stepPlan(stepIndex, step, options.view ?? 'step')));
   }
 

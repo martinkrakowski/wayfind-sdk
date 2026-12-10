@@ -5,8 +5,8 @@ import { formatDistance, formatDuration, parseVenue } from '@wayfind-sdk/core';
 import type { LevelId, Maneuver, Venue } from '@wayfind-sdk/core';
 import { greenfieldCommons, harbourMall } from '@wayfind-sdk/fixtures';
 import { BLANK_STYLE, cartographyMapOptions, fitRoute, focusManeuver } from '@wayfind-sdk/maplibre';
-import type { MarkerConstructor, ThemeInput, VenueClickEvent, VenueMapController, WayfindTheme } from '@wayfind-sdk/maplibre';
-import { RouteLayer, VenueMapView, WayfindProvider, useRoute, useVenue, useVenueMap } from '@wayfind-sdk/react';
+import type { MarkerConstructor, ThemeInput, UnitEvent, VenueClickEvent, VenueMapController, WayfindTheme } from '@wayfind-sdk/maplibre';
+import { MapControls, MapUnitList, RouteLayer, VenueMapView, WayfindProvider, useRoute, useVenue, useVenueMap } from '@wayfind-sdk/react';
 import type { CreatedMap } from '@wayfind-sdk/react';
 import { describeSteps, failureMessage, listDestinations, listEntrances, progressForStep } from './app-state.js';
 import type { Destination } from './app-state.js';
@@ -46,6 +46,9 @@ const THEME_CHOICES: ReadonlyArray<{ value: Exclude<ThemeInput, WayfindTheme>; l
   { value: 'dark', label: 'Dark' },
   { value: 'high-contrast', label: 'High contrast' },
 ];
+
+// `?expose=1` hands the controller to browser tests as `window.__wayfindDemo`.
+const exposeForTests = new URLSearchParams(globalThis.location.search).has('expose');
 
 function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -130,6 +133,10 @@ function Demo(): React.JSX.Element {
   const [levelId, setLevelId] = useState<LevelId>(venue.defaultLevelId);
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [controller, setController] = useState<VenueMapController | null>(null);
+  const onReady = useCallback((ready: VenueMapController) => {
+    if (exposeForTests) Object.assign(globalThis, { __wayfindDemo: { controller: ready } });
+    setController(ready);
+  }, []);
   const [themeName, setThemeName] = useState<Exclude<ThemeInput, WayfindTheme>>('auto');
 
   useEffect(() => {
@@ -175,6 +182,12 @@ function Demo(): React.JSX.Element {
     },
     [],
   );
+
+  // Picking a place from the map's own list (or with Enter on a focused one) chooses it as the destination.
+  const onMapSelect = useCallback((event: UnitEvent) => {
+    const occupant = event.unitId === null ? undefined : venue.occupantsOfSpace(event.unitId)[0];
+    if (occupant) setDestinationId(occupant.id);
+  }, []);
 
   const shown = destinations.filter((d) => matchesFilter(d, filter));
 
@@ -250,9 +263,12 @@ function Demo(): React.JSX.Element {
           cartography
           wayfindTheme={themeName}
           onClick={onMapClick}
-          onReady={setController}
+          onSelect={onMapSelect}
+          onReady={onReady}
         >
           <RouteLayer route={route} progressM={progressM} fit />
+          <MapUnitList className="unit-list" />
+          <MapControls className="map-controls" />
           <MapExtras entranceId={entranceId || null} highlightedSpaceId={highlighted} />
         </VenueMapView>
       </main>

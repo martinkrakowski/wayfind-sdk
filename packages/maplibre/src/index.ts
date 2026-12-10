@@ -25,3 +25,5 @@ export * from './markers/MarkerManager.js';
 export * from './markers/presets.js';
 export * from './markers/styles.js';
 export * from './labels/font.js';
+export type { A11yMessages } from './a11y/describe.js';
+export * from './interaction/picking.js';

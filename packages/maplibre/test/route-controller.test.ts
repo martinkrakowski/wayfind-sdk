@@ -242,10 +242,10 @@ describe('navigation height', () => {
     for (const id of ['wf-unit-wall', 'wf-unit-roof-lod', 'wf-unit-roof']) map.layers.set(id, {});
     route.showRoute(twoLevelRoute());
     clock.run(40, 50);
-    expect(JSON.stringify(map.paint('wf-unit-wall', 'fill-extrusion-height'))).toBe(JSON.stringify(['min', ['get', 'height'], lightTheme.elevation.navUnitHeight]));
+    expect(JSON.stringify(map.paint('wf-unit-wall', 'fill-extrusion-height'))).toBe(JSON.stringify(['+', ['min', ['get', 'height'], lightTheme.elevation.navUnitHeight], ['number', ['feature-state', 'lift'], 0]]));
     route.clearRoute();
     clock.run(40, 50, 5000);
-    expect(map.paint('wf-unit-wall', 'fill-extrusion-height')).toEqual(['get', 'height']);
+    expect(map.paint('wf-unit-wall', 'fill-extrusion-height')).toEqual(['+', ['get', 'height'], ['number', ['feature-state', 'lift'], 0]]);
   });
 
   it('changes the height at most every 80 ms', () => {

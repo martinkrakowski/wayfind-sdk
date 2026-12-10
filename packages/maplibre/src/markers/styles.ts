@@ -10,6 +10,7 @@ export function markerVariables(theme: WayfindTheme): Record<string, string> {
     '--wf-step-text': marker.stepText,
     '--wf-destination': marker.destination,
     '--wf-entrance': marker.entrance,
+    '--wf-focus-ring': theme.color.unit.focusRing,
     '--wf-font': theme.type.fontStack.join(', '),
   };
 }
