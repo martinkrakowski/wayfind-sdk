@@ -41,12 +41,12 @@ const MAX_RUN_M = 8;
 const SAME_SPOT_M = 1;
 const ICON_KINDS: ReadonlySet<ConnectorType> = new Set(['elevator', 'escalator', 'stairs']);
 
-interface Stop {
+export interface Stop {
   readonly node: GraphNode;
   readonly ordinal: number;
 }
 
-function stopsOf(venue: Venue, connector: Connector): Stop[] {
+export function stopsOf(venue: Venue, connector: Connector): Stop[] {
   const stops: Stop[] = [];
   for (const id of connector.nodeIds) {
     const node = venue.get(id);

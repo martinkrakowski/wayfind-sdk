@@ -20,6 +20,10 @@
       "types": "./dist/quality/index.d.ts",
       "default": "./dist/quality/index.js"
     },
+    "./three": {
+      "types": "./dist/three/index.d.ts",
+      "default": "./dist/three/index.js"
+    },
     "./interaction": {
       "types": "./dist/interaction/index.d.ts",
       "default": "./dist/interaction/index.js"
@@ -51,10 +55,18 @@
     "@wayfind-sdk/core": "*"
   },
   "peerDependencies": {
-    "maplibre-gl": ">=4"
+    "maplibre-gl": ">=4",
+    "three": ">=0.160"
   },
   "devDependencies": {
     "@maplibre/maplibre-gl-style-spec": "^27.2.0",
-    "maplibre-gl": "^6.21.0"
+    "@types/three": "^0.187.0",
+    "maplibre-gl": "^6.21.0",
+    "three": "^0.187.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   }
 }

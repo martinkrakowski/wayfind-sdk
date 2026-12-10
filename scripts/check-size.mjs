@@ -33,7 +33,47 @@ export const ENTRIES = {
     entry: join(root, 'packages/maplibre/src/quality/index.ts'),
     externals: ['maplibre-gl', '@wayfind-sdk/core'],
   },
+  // The optional three.js layer. three itself is a peer dependency and is never counted. Nothing else imports this entry.
+  'maplibre/three': {
+    entry: join(root, 'packages/maplibre/src/three/index.ts'),
+    externals: ['maplibre-gl', '@wayfind-sdk/core', 'three'],
+  },
 };
+
+/** Every source file bundled into `entry`, and every module it leaves external. */
+export async function inputsOf(entry, externals = []) {
+  const result = await build({
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    metafile: true,
+    format: 'esm',
+    platform: 'neutral',
+    target: 'es2022',
+    external: externals,
+    logLevel: 'silent',
+  });
+  const [output] = Object.values(result.metafile.outputs);
+  return {
+    files: Object.keys(result.metafile.inputs),
+    external: (output?.imports ?? []).filter((i) => i.external).map((i) => i.path),
+  };
+}
+
+/**
+ * The optional three.js layer must add nothing to any other entry. Returns a message for each entry that bundles a file
+ * from `src/three/` or imports `three`; an empty list means every other entry is byte-for-byte free of it.
+ */
+export async function threeLeaks(entries = ENTRIES) {
+  const leaks = [];
+  for (const [name, { entry, externals }] of Object.entries(entries)) {
+    if (name === 'maplibre/three') continue;
+    const { files, external } = await inputsOf(entry, [...externals, 'three']);
+    if (files.some((f) => f.includes('/src/three/'))) leaks.push(`${name} bundles src/three`);
+    if (external.some((p) => p === 'three' || p.startsWith('three/'))) leaks.push(`${name} imports three`);
+  }
+  return leaks;
+}
 
 /** Gzipped size in bytes of the minified ESM bundle of `entry`. */
 export async function measure(entry, externals = []) {
@@ -63,7 +103,7 @@ export function evaluate(sizes, budget) {
     const limit = budget[name]?.maxGzipBytes;
     const over = limit !== undefined && bytes > limit;
     if (over) failed.push(name);
-    lines.push(`${name.padEnd(10)} ${kb(bytes).padStart(10)} ${limit === undefined ? 'no budget'.padStart(10) : kb(limit).padStart(10)}  ${over ? 'OVER' : 'ok'}`);
+    lines.push(`${name.padEnd(22)} ${kb(bytes).padStart(10)} ${limit === undefined ? 'no budget'.padStart(10) : kb(limit).padStart(10)}  ${over ? 'OVER' : 'ok'}`);
   }
   return { lines, failed };
 }
@@ -76,10 +116,12 @@ export async function run(budgetPath = BUDGET_PATH, print = console.log) {
     sizes[name] = await measure(entry, externals);
   }
   const { lines, failed } = evaluate(sizes, budget);
-  print(`${'package'.padEnd(10)} ${'gzip'.padStart(10)} ${'budget'.padStart(10)}`);
+  print(`${'package'.padEnd(22)} ${'gzip'.padStart(10)} ${'budget'.padStart(10)}`);
   for (const line of lines) print(line);
   if (failed.length > 0) print(`Size budget exceeded: ${failed.join(', ')}`);
-  return failed.length > 0 ? 1 : 0;
+  const leaks = await threeLeaks();
+  for (const leak of leaks) print(`three.js leaked into a default entry: ${leak}`);
+  return failed.length > 0 || leaks.length > 0 ? 1 : 0;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
