@@ -8,6 +8,7 @@ spec:
   backoffLimit: 6
   template:
     spec:
+      automountServiceAccountToken: false
       restartPolicy: OnFailure
       securityContext:
         runAsNonRoot: true
@@ -16,6 +17,9 @@ spec:
       containers:
         - name: init
           image: 127.0.0.1:31939/indrz-staging-api:3769233
+          resources:
+            requests: { cpu: 100m, memory: 256Mi, ephemeral-storage: 1Gi }
+            limits: { memory: 1Gi, ephemeral-storage: 1Gi }
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c", "python3 manage.py migrate --noinput && python3 manage.py collectstatic --noinput && python3 manage.py create_superuser"]
           envFrom:

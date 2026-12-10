@@ -36,15 +36,22 @@ spec:
     metadata:
       labels: { app: db }
     spec:
+      automountServiceAccountToken: false
       initContainers:
         - name: own-data
           image: busybox:1.37
+          resources:
+            requests: { cpu: 10m, memory: 16Mi, ephemeral-storage: 256Mi }
+            limits: { memory: 64Mi, ephemeral-storage: 256Mi }
           command: ["sh", "-c", "mkdir -p /data/pgdata && chown -R 999:999 /data"]
           volumeMounts:
             - { name: data, mountPath: /data }
       containers:
         - name: postgres
           image: pgrouting/pgrouting:15-3.5-3.6.3
+          resources:
+            requests: { cpu: 50m, memory: 128Mi, ephemeral-storage: 2Gi }
+            limits: { memory: 1Gi, ephemeral-storage: 2Gi }
           ports:
             - containerPort: 5432
           env:
@@ -65,9 +72,6 @@ spec:
             exec:
               command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
             periodSeconds: 10
-          resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { memory: 1Gi }
           volumeMounts:
             - { name: data, mountPath: /var/lib/postgresql/data }
             - { name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true }

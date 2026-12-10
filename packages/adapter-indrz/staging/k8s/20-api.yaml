@@ -13,6 +13,7 @@ spec:
     metadata:
       labels: { app: api }
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -20,6 +21,9 @@ spec:
       containers:
         - name: api
           image: 127.0.0.1:31939/indrz-staging-api:3769233
+          resources:
+            requests: { cpu: 100m, memory: 256Mi, ephemeral-storage: 1Gi }
+            limits: { memory: 1Gi, ephemeral-storage: 1Gi }
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -31,9 +35,6 @@ spec:
           readinessProbe:
             tcpSocket: { port: 8000 }
             periodSeconds: 10
-          resources:
-            requests: { cpu: 100m, memory: 256Mi }
-            limits: { memory: 1Gi }
           volumeMounts:
             - { name: data, mountPath: /opt/data }
       volumes:
