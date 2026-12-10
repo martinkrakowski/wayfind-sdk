@@ -106,6 +106,21 @@ function pathTo(state: SearchState, targetId: FeatureId): Path {
 
 const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
 
+/** Connector time, and connector hops where consecutive arcs of one connector count once. */
+function transferOf(arcs: readonly Arc[]): { transferS: number; levelChanges: number } {
+  let transferS = 0;
+  let levelChanges = 0;
+  let previous: FeatureId | undefined;
+  for (const arc of arcs) {
+    if (arc.connectorId !== undefined) {
+      transferS += arc.costS;
+      if (arc.connectorId !== previous) levelChanges++;
+    }
+    previous = arc.connectorId;
+  }
+  return { transferS, levelChanges };
+}
+
 class LocalRouterImpl implements LocalRouter {
   private readonly graph: RoutingGraph;
   private readonly nodeById = new Map<FeatureId, GraphNode>();
@@ -168,7 +183,8 @@ class LocalRouterImpl implements LocalRouter {
       if (cost !== undefined && (best === undefined || cost < (state.costS.get(best) as number))) best = id;
     }
     if (best === undefined) return undefined;
-    return { target, distanceM: state.lengthM.get(best) as number, durationS: state.costS.get(best) as number };
+    const { transferS, levelChanges } = transferOf(pathTo(state, best).arcs);
+    return { target, distanceM: state.lengthM.get(best) as number, durationS: state.costS.get(best) as number, transferS, levelChanges };
   }
 
   // ---- endpoints ----

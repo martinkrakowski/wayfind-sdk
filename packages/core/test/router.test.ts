@@ -161,6 +161,23 @@ describe('router', () => {
     expect(router.rank('nope', ['l1-n5'])).toEqual([]);
   });
 
+  it('rank: a same-level target has transferS 0 and levelChanges 0', () => {
+    const [same] = router.rank(ids.westEntrance!, ['l1-n5']);
+    expect(same).toMatchObject({ target: 'l1-n5', transferS: 0, levelChanges: 0 });
+  });
+
+  it('rank: a target two levels away by one elevator has levelChanges 1', () => {
+    const [far] = createLocalRouter(towerVenue()).rank('a1', ['a3']);
+    expect(far).toMatchObject({ target: 'a3', levelChanges: 1 });
+    expect(far!.transferS).toBeGreaterThan(0);
+  });
+
+  it('rank: transferS equals durationS minus walking time when costFactor is 1', () => {
+    const [far] = createLocalRouter(towerVenue()).rank('a1', ['a3']);
+    expect(far).toMatchObject({ transferS: 60, distanceM: 0 });
+    expect(far!.durationS - far!.distanceM / towerVenue().walkingSpeedMps).toBeCloseTo(far!.transferS, 6);
+  });
+
   it('router: 50 x 50 grid route equals the Manhattan distance and finishes within 1 s', () => {
     const grid = gridVenue(50, 50, 2, true);
     const started = Date.now();
