@@ -13,4 +13,8 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - `@wayfind-sdk/cli`: `wayfind validate` and `wayfind info`.
 - Golden integration tests for routes and instructions on Harbour Mall.
 - A gzip size budget check for the core and maplibre bundles (`npm run check:size`).
+- `@wayfind-sdk/maplibre`: theme tokens (`WayfindTheme`, light, dark and high-contrast themes, `createTheme`, `themeFromCssVariables`, `validateTheme`), 3D cartography (`cartography` option: extruded, lit, outlined blocks with contact shadows, level-of-detail bands), `setTheme` without a style reload, `layerOrder()`, `controller.ready`, `cartographyMapOptions()`.
+- `@wayfind-sdk/react`: `cartography` and `wayfindTheme` props on `VenueMapView`.
+- Example: map theme selector, `?venue=greenfield`, and a deterministic scene harness (`?harness=1&scene=G02&theme=dark`).
+- Visual tests: Playwright goldens generated and compared only inside a pinned amd64 container (`npm run test:visual:docker`, `test:visual:update`), plus numeric colour assertions that also run locally (`npm run test:visual`).
 - Documentation: venue format, getting started, routing, MapLibre and architecture.

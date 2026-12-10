@@ -1,3 +1,4 @@
+import type { ThemeInput, WayfindTheme } from './theme/types.js';
 import type { FeatureId, LevelId, Occupant, Space, SpaceCategory, Venue, VenuePoint } from '@wayfind-sdk/core';
 
 /** The subset of maplibre-gl's Map this package uses. A real Map must be assignable to it. */
@@ -19,6 +20,8 @@ export interface MapLike {
   getZoom(): number;
   getMaxPitch(): number;
   getCanvas(): { style: { cursor: string } };
+  setPaintProperty(layerId: string, name: string, value: unknown): unknown;
+  setLight(light: Record<string, unknown>): unknown;
 }
 export interface MarkerLike { setLngLat(lngLat: [number, number]): unknown; addTo(map: any): unknown; remove(): unknown; getElement(): HTMLElement }
 export type MarkerConstructor = new (options: { element: HTMLElement; anchor?: string }) => MarkerLike;
@@ -47,17 +50,34 @@ export interface AttachVenueOptions {
   labelMinZoom?: number;
   labelLocales?: readonly string[];
   hover?: boolean;
+  /**
+   * Draw the venue as lit, extruded 3D blocks with a theme, instead of flat fills. Create the map with
+   * `cartographyMapOptions()` so antialiasing and the pitch limit are set.
+   */
+  cartography?: boolean | CartographyOptions;
+}
+export interface CartographyOptions {
+  /** A theme object, or `light`, `dark`, `high-contrast`, or `auto` (follows the OS). Default `auto`. */
+  theme?: ThemeInput;
 }
 export interface VenueMapController {
   readonly map: MapLike;
   readonly venue: Venue;
+  /** The flat colours route and marker code reads. In 3D mode they follow the active theme. */
   readonly theme: VenueTheme;
+  /** Resolves at the map's first idle, once the default level is drawn. */
+  readonly ready: Promise<void>;
+  /** The active 3D theme, or null in flat mode. */
+  getActiveTheme(): WayfindTheme | null;
+  /** Switch theme without reloading the style. Throws in flat mode. */
+  setTheme(theme: ThemeInput): void;
   getLevel(): LevelId;
   setLevel(levelId: LevelId): void;
   setSpaceState(spaceId: FeatureId, state: SpaceState | null): void;
   addMarker(options: { at: VenuePoint; element: HTMLElement; anchor?: string; allLevels?: boolean }): MarkerHandle;
   on(type: 'click', handler: (event: VenueClickEvent) => void): () => void;
   on(type: 'levelchange', handler: (event: { levelId: LevelId; previous: LevelId }) => void): () => void;
+  on(type: 'themechange', handler: (event: { theme: WayfindTheme }) => void): () => void;
   destroy(): void;
 }
 export interface CameraOptions {

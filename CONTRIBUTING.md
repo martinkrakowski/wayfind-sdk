@@ -11,6 +11,10 @@ npm run check
 
 `npm run check` runs lint, typecheck, tests, build, the forbidden-names check and the package boundary check. CI runs the same on Node 20 and 22 for every push and pull request.
 
+## Visual tests
+
+`npm run test:visual` runs the numeric colour and geometry assertions on any machine with Chromium (software GL). The golden screenshots in `tests/visual/__screenshots__` are generated and compared only inside the pinned Playwright container, so rasterisation is identical everywhere: `npm run test:visual:docker` compares, `npm run test:visual:update` rewrites. Look at every changed image before committing it. Outside the container the golden tests skip themselves and cannot update anything. The container is `linux/amd64`, so on Apple silicon it runs emulated and takes a couple of minutes. The Docker image tag and the `@playwright/test` version must stay equal (`tests/visual/Dockerfile`).
+
 ## Conventions
 
 - Positions are `[lng, lat]` (WGS84). Units are in field names: `distanceM`, `durationS`, `bearingDeg`.

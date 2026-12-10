@@ -174,3 +174,64 @@ describe('controller', () => {
     expect(() => c.destroy()).not.toThrow();
   });
 });
+
+describe('controller, 3D cartography', () => {
+  const callsFor = (method: string) => map.calls.filter((c) => c.method === method);
+
+  it('adds three sources, ten layers and the root light', () => {
+    attach({ cartography: true });
+    expect(callsFor('addSource').map((c) => c.args[0])).toEqual(['wf-floors', 'wf-units', 'wf-roofs']);
+    expect(callsFor('addLayer')).toHaveLength(10);
+    expect(callsFor('setLight')).toHaveLength(1);
+  });
+
+  it('puts selection and hover state on both the unit and roof sources', () => {
+    const controller = attach({ cartography: true });
+    controller.setSpaceState(spaceId, { selected: true });
+    expect(callsFor('setFeatureState').map((c) => (c.args[0] as { source: string }).source)).toEqual(['wf-units', 'wf-roofs']);
+    controller.setSpaceState(spaceId, null);
+    expect(callsFor('removeFeatureState')).toHaveLength(2);
+  });
+
+  it('setTheme repaints in place: paint properties and light, no new sources or layers, and an event', () => {
+    const controller = attach({ cartography: true, labels: false });
+    const before = { sources: callsFor('addSource').length, layers: callsFor('addLayer').length };
+    const seen: string[] = [];
+    controller.on('themechange', ({ theme }) => seen.push(theme.name));
+    controller.setTheme('dark');
+    expect(seen).toEqual(['wayfind-dark']);
+    expect(controller.getActiveTheme()?.scheme).toBe('dark');
+    expect(controller.theme.routeColor).toBe(controller.getActiveTheme()?.color.route.line);
+    expect(callsFor('addSource')).toHaveLength(before.sources);
+    expect(callsFor('addLayer')).toHaveLength(before.layers);
+    expect(callsFor('setPaintProperty').length).toBeGreaterThan(10);
+    expect(callsFor('setLight')).toHaveLength(2);
+  });
+
+  it('setTheme needs the cartography option', () => {
+    expect(() => attach().setTheme('dark')).toThrow(/cartography/);
+    expect(attach().getActiveTheme()).toBeNull();
+  });
+
+  it('changing level re-filters every cartography layer but the background', () => {
+    const controller = attach({ cartography: true });
+    controller.setLevel(level2.id);
+    const filtered = callsFor('setFilter').map((c) => c.args[0]);
+    expect(filtered).toContain('wf-unit-wall');
+    expect(filtered).toContain('wf-unit-roof');
+    expect(filtered).not.toContain('wf-background');
+  });
+
+  it('ready resolves at the first idle and destroy removes everything it added', async () => {
+    const controller = attach({ cartography: true });
+    let resolved = false;
+    void controller.ready.then(() => (resolved = true));
+    map.fire('idle');
+    await controller.ready;
+    expect(resolved).toBe(true);
+    controller.destroy();
+    expect(map.layers.size).toBe(0);
+    expect(map.sources.size).toBe(0);
+    expect(map.listenerCount()).toBe(0);
+  });
+});
