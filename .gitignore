@@ -8,3 +8,4 @@ coverage/
 artifacts/
 test-results/
 playwright-report/
+.wayfind-visual-npm/
