@@ -25,7 +25,7 @@ function stableStringify(value: unknown): string {
   return JSON.stringify(value, (_key, v: unknown) => {
     if (v === null || typeof v !== 'object' || Array.isArray(v)) return v;
     const sorted: Record<string, unknown> = {};
-    for (const k of Object.keys(v).sort()) sorted[k] = (v as Record<string, unknown>)[k];
+    for (const k of Object.keys(v).sort((a, b) => a.localeCompare(b))) sorted[k] = (v as Record<string, unknown>)[k];
     return sorted;
   });
 }

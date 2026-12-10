@@ -17,7 +17,7 @@ export interface WayfindProviderProps {
   children?: ReactNode;
 }
 
-export function WayfindProvider(props: WayfindProviderProps): React.JSX.Element {
+export function WayfindProvider(props: Readonly<WayfindProviderProps>): React.JSX.Element {
   const { venue, router, children } = props;
   const localRouter = useMemo(() => (router ? null : createLocalRouter(venue)), [router, venue]);
   const resolved = router ?? (localRouter as RoutingProvider);

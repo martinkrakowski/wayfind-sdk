@@ -24,7 +24,7 @@ export interface VenueMapViewProps {
   /** Read when the venue is attached; later changes are ignored. */
   theme?: Partial<VenueTheme>;
   /** Read when the venue is attached; later changes are ignored. */
-  labels?: AttachVenueOptions['labels'];
+  labels?: NonNullable<AttachVenueOptions['labels']>;
   onClick?: (event: VenueClickEvent) => void;
   onReady?: (controller: VenueMapController) => void;
   className?: string;
@@ -57,7 +57,7 @@ function buildOptions(props: Latest): AttachVenueOptions {
 
 type Latest = Pick<VenueMapViewProps, 'Marker' | 'levelId' | 'theme' | 'labels'>;
 
-export function VenueMapView(props: VenueMapViewProps): React.JSX.Element {
+export function VenueMapView(props: Readonly<VenueMapViewProps>): React.JSX.Element {
   const { levelId, className, style, children } = props;
   const venue = useVenue();
   const containerRef = useRef<HTMLDivElement | null>(null);

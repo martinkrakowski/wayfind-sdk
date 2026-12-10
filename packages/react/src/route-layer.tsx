@@ -13,7 +13,7 @@ export interface RouteLayerProps {
 }
 
 /** Draws a route on the surrounding `VenueMapView`. Renders nothing. */
-export function RouteLayer(props: RouteLayerProps): null {
+export function RouteLayer(props: Readonly<RouteLayerProps>): null {
   const { route, progressM = null, fit = false } = props;
   const controller = useVenueMap();
   const overlayRef = useRef<RouteOverlay | null>(null);
