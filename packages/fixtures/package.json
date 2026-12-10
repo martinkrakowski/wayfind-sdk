@@ -1,0 +1,36 @@
+{
+  "name": "@wayfind-sdk/fixtures",
+  "version": "0.0.0",
+  "description": "Synthetic venue data (CC0) for tests, examples and demos.",
+  "license": "MIT AND CC0-1.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/martinkrakowski/wayfind-sdk.git",
+    "directory": "packages/fixtures"
+  },
+  "peerDependencies": {
+    "@wayfind-sdk/core": "*"
+  },
+  "devDependencies": {
+    "@wayfind-sdk/core": "*"
+  }
+}

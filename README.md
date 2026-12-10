@@ -4,6 +4,26 @@ An open-source TypeScript SDK for indoor wayfinding: venue data, multi-floor and
 
 > Status: early development. The design briefs are in `docs/briefs/`.
 
+## Packages
+
+npm workspaces monorepo (Node 20 or newer). Nothing is published yet.
+
+| Package | Purpose |
+|---|---|
+| `@wayfind-sdk/core` | Types, venue parsing and validation, geometry, local router, manoeuvres, adapter interface. No runtime dependencies. |
+| `@wayfind-sdk/fixtures` | Synthetic venues (CC0). |
+| `@wayfind-sdk/maplibre` | MapLibre GL JS layers, level control, route overlay, camera. |
+| `@wayfind-sdk/react` | React provider, hooks and map view. |
+| `@wayfind-sdk/cli` | `wayfind validate` and `wayfind info`. |
+| `@wayfind-sdk/adapter-indrz` | An independent adapter for INDRZ servers. |
+
+```
+npm ci
+npm run check   # lint, typecheck, test, build, forbidden-names and boundary checks
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Backends and related projects
 
 wayfind-sdk is built against **[INDRZ](https://github.com/indrz/indrz-be)** as its reference backend: a self-hosted indoor wayfinding platform (Django, PostGIS and pgRouting) with multi-floor, room-to-room and accessible routing. Its first data and routing adapter targets the INDRZ REST API.
