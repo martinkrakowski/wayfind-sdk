@@ -23,7 +23,10 @@ function mapWithLayers(extra: string[] = []): FakeMap {
 const visibility = (map: FakeMap, id: string): unknown => map.layers.get(id)?.layout?.visibility;
 
 beforeEach(() => {
+  // The device probe is pinned to a strong desktop, so `auto` starts on `high` whatever machine runs the tests.
   vi.stubGlobal('devicePixelRatio', 2);
+  vi.stubGlobal('navigator', { hardwareConcurrency: 16, deviceMemory: 16 });
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
 });
 afterEach(() => {
   vi.unstubAllGlobals();
