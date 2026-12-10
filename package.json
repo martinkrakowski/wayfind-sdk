@@ -16,7 +16,7 @@
     "build": "npm run build -w @wayfind-sdk/core -w @wayfind-sdk/fixtures -w @wayfind-sdk/maplibre -w @wayfind-sdk/react -w @wayfind-sdk/cli -w @wayfind-sdk/adapter-indrz",
     "test": "vitest run",
     "lint": "oxlint",
-    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/fixtures && tsc --noEmit -p packages/maplibre && tsc --noEmit -p packages/react && tsc --noEmit -p packages/cli && tsc --noEmit -p packages/adapter-indrz",
+    "typecheck": "tsc --noEmit -p packages/core && tsc --noEmit -p packages/fixtures && tsc --noEmit -p packages/maplibre && tsc --noEmit -p packages/react && tsc --noEmit -p packages/cli && tsc --noEmit -p packages/adapter-indrz && tsc --noEmit -p examples/mall",
     "check:names": "node scripts/check-forbidden-terms.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:size": "node scripts/check-size.mjs",
