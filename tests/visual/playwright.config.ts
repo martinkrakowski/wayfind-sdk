@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 /** Goldens are generated and compared only inside the pinned container (see Dockerfile). */
 export const IN_CONTAINER = process.env.WAYFIND_VISUAL_DOCKER === '1';
-const PORT = 5321;
+const PORT = Number(process.env.WAYFIND_VISUAL_PORT ?? 5321);
 
 export default defineConfig({
   testDir: '.',
@@ -28,7 +28,7 @@ export default defineConfig({
     { name: 'phone', grep: /@phone/, use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 } },
   ],
   webServer: {
-    command: 'npx vite build && npx vite preview --port 5321 --strictPort',
+    command: `npx vite build && npx vite preview --port ${PORT} --strictPort`,
     cwd: '../../examples/mall',
     port: PORT,
     reuseExistingServer: !process.env.CI,

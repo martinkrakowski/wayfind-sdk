@@ -1,18 +1,6 @@
+import { isPlainObject, merge } from '../merge.js';
 import { lightTheme } from './light.js';
 import type { DeepPartial, WayfindTheme } from './types.js';
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function merge(base: unknown, patch: unknown): unknown {
-  if (!isPlainObject(base) || !isPlainObject(patch)) return patch === undefined ? base : patch;
-  const out: Record<string, unknown> = { ...base };
-  for (const [key, value] of Object.entries(patch)) {
-    if (value !== undefined) out[key] = merge(base[key], value);
-  }
-  return out;
-}
 
 /** Deep-merge overrides over a base theme. Arrays and tuples are replaced whole. Inputs are not mutated. */
 export function createTheme(base: WayfindTheme, overrides: DeepPartial<WayfindTheme> = {}): WayfindTheme {

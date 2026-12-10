@@ -9,11 +9,17 @@ export interface SceneCamera {
   pitch: number;
 }
 
+/** A framing call made after the camera jump, so the scene shows what the camera director produces. */
+export type SceneFrame =
+  | { kind: 'unit'; unitId: string }
+  | { kind: 'venue'; padding: { top: number; right: number; bottom: number; left: number } };
+
 export interface Scene {
   id: string;
   venue: SceneVenue;
   levelId?: string;
   camera: SceneCamera;
+  frame?: SceneFrame;
   /** Also captured at 390x844, device pixel ratio 2. */
   phone?: boolean;
   /** Quality-bar criteria the scene is evidence for. */
@@ -52,6 +58,22 @@ export const SCENES: readonly Scene[] = [
   band('G08b', 18.5),
   band('G08c', 20),
   band('G08d', 22),
+  {
+    id: 'G23',
+    venue: 'greenfield',
+    levelId: 'level-l1',
+    camera: { centre: SHOP_ROW, zoom: 18, bearing: 20, pitch: 50 },
+    frame: { kind: 'unit', unitId: 'sp-oakmere-optical' },
+    covers: ['M2', 'M3'],
+  },
+  {
+    id: 'G24',
+    venue: 'greenfield',
+    levelId: 'level-l1',
+    camera: { centre: ATRIUM_SPOT, zoom: 17, bearing: 30, pitch: 45 },
+    frame: { kind: 'venue', padding: { top: 40, right: 40, bottom: 260, left: 320 } },
+    covers: ['M3'],
+  },
 ];
 
 export function findScene(id: string): Scene {
