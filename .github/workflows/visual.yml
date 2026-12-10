@@ -31,12 +31,14 @@ jobs:
           restore-keys: visual-npm-
 
       # The bind-mounted workspace belongs to the runner user, and the container runs as the image's unprivileged user
-      # (uid 1000). Hand it over to that uid rather than opening it to everyone; .git stays with the runner so the
+      # (pwuser). Hand it over to that uid rather than opening it to everyone; .git stays with the runner so the
       # checkout cleanup can still write to it.
       - name: Hand the workspace to the container user
         run: |
           mkdir -p .wayfind-visual-npm
-          sudo find . -mindepth 1 -maxdepth 1 ! -name .git -exec chown -R 1000:1000 {} +
+          IMAGE="$(grep -oE 'mcr\.microsoft\.com/playwright:[^ ]+' tests/visual/Dockerfile | head -n 1)"
+          OWNER="$(docker run --rm --entrypoint id "$IMAGE" -u pwuser):$(docker run --rm --entrypoint id "$IMAGE" -g pwuser)"
+          sudo find . -mindepth 1 -maxdepth 1 ! -name .git -exec chown -R "$OWNER" {} +
 
       - name: Run the visual suite in the pinned container
         env:
