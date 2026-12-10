@@ -1,0 +1,10 @@
+Creative Commons CC0 1.0 Universal
+
+The venue data in this package (the files under src/, excluding TypeScript
+source that merely loads or generates it) is dedicated to the public domain
+under CC0 1.0 Universal.
+
+To the extent possible under law, the wayfind-sdk contributors have waived all
+copyright and related or neighbouring rights to this data.
+
+Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode

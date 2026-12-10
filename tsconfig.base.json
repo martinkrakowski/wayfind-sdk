@@ -1,0 +1,27 @@
+{
+  "files": ["./packages/core/src/env.d.ts"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "paths": {
+      "@wayfind-sdk/core/testing": ["./packages/core/src/testing/index.ts"],
+      "@wayfind-sdk/core": ["./packages/core/src/index.ts"],
+      "@wayfind-sdk/fixtures": ["./packages/fixtures/src/index.ts"],
+      "@wayfind-sdk/maplibre/testing": ["./packages/maplibre/src/testing/index.ts"],
+      "@wayfind-sdk/maplibre": ["./packages/maplibre/src/index.ts"],
+      "@wayfind-sdk/react": ["./packages/react/src/index.ts"],
+      "@wayfind-sdk/cli": ["./packages/cli/src/index.ts"],
+      "@wayfind-sdk/adapter-indrz": ["./packages/adapter-indrz/src/index.ts"]
+    }
+  }
+}

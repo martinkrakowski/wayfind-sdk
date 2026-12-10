@@ -1,0 +1,44 @@
+{
+  "name": "@wayfind-sdk/maplibre",
+  "version": "0.0.0",
+  "description": "MapLibre GL JS layers, level control, route overlay and camera helpers for wayfind-sdk venues.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/martinkrakowski/wayfind-sdk.git",
+    "directory": "packages/maplibre"
+  },
+  "dependencies": {
+    "@wayfind-sdk/core": "*"
+  },
+  "peerDependencies": {
+    "maplibre-gl": ">=4"
+  },
+  "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "^27.2.0",
+    "maplibre-gl": "^6.21.0"
+  }
+}

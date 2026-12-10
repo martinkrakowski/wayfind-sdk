@@ -1,0 +1,33 @@
+{
+  "name": "@wayfind-sdk/adapter-indrz",
+  "version": "0.0.0",
+  "description": "An independent adapter for INDRZ servers: venue data, routing and search over HTTP.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/martinkrakowski/wayfind-sdk.git",
+    "directory": "packages/adapter-indrz"
+  },
+  "dependencies": {
+    "@wayfind-sdk/core": "*"
+  }
+}
