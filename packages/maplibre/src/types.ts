@@ -49,7 +49,8 @@ export interface AttachVenueOptions {
   labels?: boolean | ((space: Space, venue: Venue) => string | undefined);
   labelMinZoom?: number;
   labelLocales?: readonly string[];
-  hover?: boolean;
+  /** true (default): highlight the space under the pointer. false: no hover. Function: highlight only spaces it accepts; clicks still report every space. */
+  hover?: boolean | ((space: Space) => boolean);
   /**
    * Draw the venue as lit, extruded 3D blocks with a theme, instead of flat fills. Create the map with
    * `cartographyMapOptions()` so antialiasing and the pitch limit are set.

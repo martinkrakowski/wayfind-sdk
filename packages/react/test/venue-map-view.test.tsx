@@ -105,6 +105,22 @@ describe('VenueMapView', () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
+  it('VenueMapView: attachOptions reach attachVenue', () => {
+    render(view({ attachOptions: { hover: false } }));
+    act(() => maps[0]!.fire('load'));
+    expect(maps[0]!.listeners.has('mousemove')).toBe(false);
+  });
+
+  it('VenueMapView: a later attachOptions change does not re-attach', () => {
+    const { rerender } = render(view({ attachOptions: { hover: true } }));
+    act(() => maps[0]!.fire('load'));
+    const layers = layerCount(maps[0]!);
+    rerender(view({ attachOptions: { hover: false } }));
+    expect(maps).toHaveLength(1);
+    expect(layerCount(maps[0]!)).toBe(layers);
+    expect(maps[0]!.listeners.has('mousemove')).toBe(true);
+  });
+
   it('unmount destroys the controller and removes the map', () => {
     const { unmount } = render(view());
     act(() => maps[0]!.fire('load'));
