@@ -14,10 +14,12 @@
     "resolveJsonModule": true,
     "declaration": true,
     "paths": {
+      "@wayfind-sdk/core/render-geometry": ["./packages/core/src/render-geometry/index.ts"],
       "@wayfind-sdk/core/testing": ["./packages/core/src/testing/index.ts"],
       "@wayfind-sdk/core": ["./packages/core/src/index.ts"],
       "@wayfind-sdk/fixtures": ["./packages/fixtures/src/index.ts"],
       "@wayfind-sdk/maplibre/floors": ["./packages/maplibre/src/floors/index.ts"],
+      "@wayfind-sdk/maplibre/quality": ["./packages/maplibre/src/quality/index.ts"],
       "@wayfind-sdk/maplibre/interaction": ["./packages/maplibre/src/interaction/index.ts"],
       "@wayfind-sdk/maplibre/testing": ["./packages/maplibre/src/testing/index.ts"],
       "@wayfind-sdk/maplibre": ["./packages/maplibre/src/index.ts"],

@@ -1,3 +1,4 @@
+import { LOD_TOKENS } from '../style/lod.js';
 import type { WayfindTheme } from './types.js';
 
 /** Tokens both built-in themes share. A theme spreads these and overrides what differs. */
@@ -21,5 +22,5 @@ export const sharedTokens: Pick<WayfindTheme, 'elevation' | 'interaction' | 'opa
     maxWidthEm: 7,
     scale: 1,
   },
-  lod: { rimMinZoom: 18, contactMinZoom: 17.5, blockMinZoom: 16 },
+  lod: LOD_TOKENS,
 };

@@ -20,6 +20,9 @@ export const LABEL_LAYER_IDS = {
 } as const;
 export type LabelLayerKey = keyof typeof LABEL_LAYER_IDS;
 
+/** Amenity names join their icons this many zoom levels above the block threshold (zoom 19 with the default bands). */
+const AMENITY_TEXT_ABOVE_BLOCKS = 2;
+
 /** Zoom at which a text band starts, every half zoom level from the block threshold to the maximum. */
 const BAND_STEP = 0.5;
 const MAX_ZOOM = 24;
@@ -102,7 +105,7 @@ function textLayout(theme: WayfindTheme, size: Expr): Record<string, unknown> {
 
 function iconLayout(theme: WayfindTheme, scale: number): Record<string, unknown> {
   return {
-    ...textLayout(theme, ['step', ['zoom'], 0, theme.lod.blockMinZoom + 3, theme.type.amenitySizePx * scale]),
+    ...textLayout(theme, ['step', ['zoom'], 0, theme.lod.blockMinZoom + AMENITY_TEXT_ABOVE_BLOCKS, theme.type.amenitySizePx * scale]),
     'icon-image': ['concat', ICON_PREFIX, ['get', 'icon']],
     'icon-size': scale,
     'text-field': ['get', 'text'],
@@ -122,6 +125,7 @@ export function buildLabelLayers(theme: WayfindTheme, levelId: LevelId, pinned: 
     {
       id: ids.unit,
       ...symbol,
+      minzoom: theme.lod.blockMinZoom,
       filter: filters.unit,
       layout: { ...textLayout(theme, fittedTextSize(theme, scale)), 'symbol-sort-key': ['get', 'sortKey'], 'text-field': ['get', 'text'] },
     },

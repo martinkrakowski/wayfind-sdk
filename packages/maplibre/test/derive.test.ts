@@ -1,4 +1,5 @@
 import { parseVenue } from '@wayfind-sdk/core';
+import { buildRenderGeometry, withRenderGeometry } from '@wayfind-sdk/core/render-geometry';
 import { greenfieldCommons, harbourMall } from '@wayfind-sdk/fixtures';
 import { describe, expect, it } from 'vitest';
 import { deriveLevelGeometry, deriveRenderGeometry, heightOf } from '../src/geometry/derive.js';
@@ -51,5 +52,37 @@ describe('deriveRenderGeometry', () => {
   it('works on the small fixture too', () => {
     const small = parseVenue(harbourMall);
     expect(deriveRenderGeometry(small, lightTheme)).toHaveLength(small.levels.length);
+  });
+
+  describe('with a precomputed section', () => {
+    const section = buildRenderGeometry(venue, { rimWidthM: lightTheme.elevation.rimWidth });
+    const built = parseVenue(withRenderGeometry(venue.source, section));
+
+    it('takes shapes from the section and keeps the same ids, heights and roofs', () => {
+      const runtime = deriveRenderGeometry(venue, lightTheme);
+      const precomputed = deriveRenderGeometry(built, lightTheme);
+      expect(precomputed.map((l) => l.units.map((u) => u.properties))).toEqual(runtime.map((l) => l.units.map((u) => u.properties)));
+      expect(precomputed.map((l) => l.roofs.length)).toEqual(runtime.map((l) => l.roofs.length));
+      const level = section.levels[0];
+      expect(precomputed[0]?.units[0]?.geometry).toBe(level?.units[0]?.geometry);
+      expect(precomputed[0]?.roofs[0]?.geometry).toBe(level?.units.find((u) => u.roof)?.roof);
+    });
+
+    it('insets again when the theme has another rim width', () => {
+      const wide = createTheme(lightTheme, { elevation: { rimWidth: 0.4 } });
+      const [level] = deriveRenderGeometry(built, wide);
+      const unit = section.levels[0]?.units.find((u) => u.roof);
+      expect(level?.roofs.find((r) => r.properties.id === unit?.id)?.geometry).not.toEqual(unit?.roof);
+    });
+
+    it('falls back to deriving when the section does not match the venue', () => {
+      const first = section.levels[0];
+      if (!first) throw new Error('empty section');
+      const stale = { ...section, levels: [{ ...first, units: first.units.slice(1) }, ...section.levels.slice(1)] };
+      const mismatched = parseVenue(withRenderGeometry(venue.source, stale));
+      const [level] = deriveRenderGeometry(mismatched, lightTheme);
+      expect(level?.units).toHaveLength(venue.spacesOnLevel(first.levelId).length);
+      expect(level?.units[0]?.geometry).toBe(venue.spacesOnLevel(first.levelId)[0]?.geometry);
+    });
   });
 });

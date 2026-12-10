@@ -1,6 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { buildManeuvers, createLocalRouter, parseVenue } from '@wayfind-sdk/core';
+import { buildRenderGeometry, withRenderGeometry } from '@wayfind-sdk/core/render-geometry';
 import type { Route, Venue } from '@wayfind-sdk/core';
 import { GREENFIELD_COMMONS_ORIGIN, greenfieldCommons, localToLngLat } from '@wayfind-sdk/fixtures';
 import { attachCamera, attachVenue, BLANK_STYLE, cartographyMapOptions, createRouteController, destinationMarker, labelFontFaces, stepMarker } from '@wayfind-sdk/maplibre';
@@ -8,6 +9,8 @@ import { createFloorController } from '@wayfind-sdk/maplibre/floors';
 import type { FloorController } from '@wayfind-sdk/maplibre/floors';
 import type { CameraDirector, RouteController } from '@wayfind-sdk/maplibre';
 import { createInteraction } from '@wayfind-sdk/maplibre/interaction';
+import { createQuality, qualityMapOptions } from '@wayfind-sdk/maplibre/quality';
+import type { Quality, QualityOption } from '@wayfind-sdk/maplibre/quality';
 import type { MarkerConstructor, MarkerHandle, ThemeInput, VenueMapController } from '@wayfind-sdk/maplibre';
 import fontUrl from '../../../../packages/maplibre/fonts/wayfind-sans.woff2?url';
 import { findScene, SCENES } from './scenes.js';
@@ -20,6 +23,8 @@ export interface HarnessApi {
   /** Jump to a scene with no animation, then wait for idle. */
   applyScene(id: string): Promise<void>;
   setTheme(theme: ThemeInput): Promise<void>;
+  /** Attach a freshly parsed venue to the map and resolve with the milliseconds until its first idle (B2). */
+  measureAttach(): Promise<number>;
   map: maplibregl.Map;
   controller: VenueMapController;
   /** The camera director for the current controller; replaced when a scene switches venue. */
@@ -53,8 +58,15 @@ function lngLat(x: number, y: number): [number, number] {
   return [lng, lat];
 }
 
+/** `?precomputed=1` loads the venue with its render geometry built ahead of time, as `wayfind build-venue` writes it. */
+let precomputed = false;
+const greenfieldVenue = (): Venue => {
+  const venue = parseVenue(greenfieldCommons);
+  return precomputed ? parseVenue(withRenderGeometry(venue.source, buildRenderGeometry(venue))) : venue;
+};
+
 const VENUES: Record<Scene['venue'], () => Venue> = {
-  greenfield: () => parseVenue(greenfieldCommons),
+  greenfield: greenfieldVenue,
   swatch: buildSwatchVenue,
 };
 
@@ -65,8 +77,8 @@ function waitForIdle(map: maplibregl.Map): Promise<void> {
   });
 }
 
-function createMap(container: HTMLElement, pixelRatio: number): maplibregl.Map {
-  const options = cartographyMapOptions();
+function createMap(container: HTMLElement, pixelRatio: number, quality: QualityOption | undefined): maplibregl.Map {
+  const options = quality === undefined ? cartographyMapOptions() : qualityMapOptions(quality);
   return new maplibregl.Map({
     container,
     style: { ...(BLANK_STYLE as object), 'font-faces': labelFontFaces(fontUrl) } as maplibregl.StyleSpecification,
@@ -75,7 +87,8 @@ function createMap(container: HTMLElement, pixelRatio: number): maplibregl.Map {
     maxPitch: options.maxPitch,
     // Determinism: no fades, a fixed pixel ratio, no network, and a canvas that can be read back.
     fadeDuration: 0,
-    pixelRatio,
+    // `?dpr=` pins the ratio for goldens; otherwise a `?quality=` tier chooses it.
+    pixelRatio: quality === undefined ? pixelRatio : qualityMapOptions(quality).pixelRatio,
     attributionControl: false,
     canvasContextAttributes: { ...options.canvasContextAttributes, preserveDrawingBuffer: true },
   });
@@ -95,7 +108,10 @@ function sceneElement(kind: 'here' | 'step' | 'destination', text: string | unde
 /** Mount the deterministic scene harness: `?harness=1&scene=G02&theme=dark`. */
 export async function mountHarness(root: HTMLElement, params: URLSearchParams): Promise<HarnessApi> {
   root.style.cssText = 'position:fixed;inset:0';
-  const map = createMap(root, Number(params.get('dpr') ?? 1));
+  precomputed = params.get('precomputed') === '1';
+  const startScene = params.get('scene');
+  const quality = (params.get('quality') as QualityOption | null) ?? (startScene ? findScene(startScene).quality : undefined);
+  const map = createMap(root, Number(params.get('dpr') ?? 1), quality);
   await new Promise<void>((resolve) => map.once('load', () => resolve()));
 
   let venue = VENUES.greenfield();
@@ -105,8 +121,13 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
   /** The theme the URL asked for; a scene that fixes its own theme is undone on the next scene. */
   let baseTheme: ThemeInput = (params.get('theme') as ThemeInput | null) ?? 'light';
   let sceneTheme: ThemeInput | undefined;
-  const attach = (): VenueMapController =>
-    attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme: baseTheme }, hover: false, labels: labelsOn, interaction: createInteraction, reducedMotion: true });
+  let qualityHandle: Quality | null = null;
+  const attach = (): VenueMapController => {
+    qualityHandle?.dispose();
+    const attached = attachVenue(map, venue, { Marker: maplibregl.Marker as unknown as MarkerConstructor, cartography: { theme: baseTheme }, hover: false, labels: labelsOn, interaction: createInteraction, reducedMotion: true });
+    qualityHandle = quality === undefined ? null : createQuality(attached, quality);
+    return attached;
+  };
   let controller = attach();
   let route = createRouteController(controller, { reducedMotion: true });
   let floors: FloorController | null = null;
@@ -204,6 +225,20 @@ export async function mountHarness(root: HTMLElement, params: URLSearchParams): 
         await frameScene(camera, scene.frame);
         await api.ready();
       }
+    },
+    async measureAttach() {
+      route.destroy();
+      camera.destroy();
+      controller.destroy();
+      venue = VENUES[venueKind]();
+      const start = performance.now();
+      controller = attach();
+      await controller.ready;
+      const ms = performance.now() - start;
+      camera = attachCamera(controller, { map });
+      route = createRouteController(controller, { reducedMotion: true });
+      Object.assign(api, { controller, camera, route, venue });
+      return ms;
     },
     async setTheme(next) {
       baseTheme = next;

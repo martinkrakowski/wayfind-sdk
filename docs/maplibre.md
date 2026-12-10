@@ -58,6 +58,29 @@ controller.setTheme('dark');      // paint properties and the root light; the st
 - Labels are still DOM markers in this release, coloured through `--wf-label-text` and `--wf-label-halo`.
 - Roofs are lit, not just coloured: the renderer adds about 7 levels of light to a roof. Each theme carries `light.roofCompensation`, subtracted from every roof channel so the rendered roof lands on its token. See `docs/briefs/polish-3d-spike.md`.
 
+## Performance: quality tiers, level of detail, build-time geometry
+
+**Quality** (opt-in entry `@wayfind-sdk/maplibre/quality`, so the main entry stays small). `createQuality(controller, 'auto')` returns `{ tier, dispose() }`; the option is `'auto'`, `'high'`, `'balanced'` or `'low'`, and without the call nothing changes. Create the map with `qualityMapOptions(option)` instead of `cartographyMapOptions()`: MSAA is fixed when the WebGL context is created, so only the map's constructor can turn it off, and the pixel ratio starts at the tier's cap.
+
+| | high | balanced | low |
+|---|---|---|---|
+| MSAA | on | on | off |
+| Pixel ratio cap | 2 | 1.5 | 1 |
+| Rim caps | on | on | off |
+| Drop shadow (the contact shadow stays on) | on | on | off |
+| Ghost floors | on | on | off |
+| Route glow | on | on | off |
+| Route sheen | on | off | off |
+| Marker occlusion checks | on | on | off |
+
+`auto` starts from device hints (`navigator.deviceMemory`, `hardwareConcurrency`, a dense touch screen) and then watches the frame time while the camera moves. When the 95th percentile of a 60-frame window is over 22 ms it lowers the pixel ratio by 0.25 (never below 1), then drops to the next tier. It gives resolution back only after four calm windows and only when the frame time it predicts at the higher ratio still fits, so it does not oscillate; it never raises the tier. `createQuality(controller, option, { onChange })` reports each change and `controller.getQualityTier()` returns the tier in force.
+
+**Level of detail.** Three zoom bands, defined once in `style/lod.ts` and applied to every layer: below 17 the floor, flat fills, block footprints and pinned labels; from 17 blocks without rims, contact shadows, unit labels that fit and amenity icons; from 18.5 everything, rim caps included.
+
+**Build-time geometry.** `wayfind build-venue <in> <out>` (the CLI package) validates a venue and writes it with a `renderGeometry` member: footprints simplified to 2 cm (collinear vertices removed, near-coincident vertices snapped, vertices shared by two spaces kept so shared walls stay shared) and the rim-inset roofs. `attachVenue` uses the member when it matches the venue's spaces exactly and the theme's rim width, and derives at runtime otherwise, so a venue file with or without it draws the same. The code is in `@wayfind-sdk/core/render-geometry`.
+
+**WebGL context loss.** `createQuality` cancels the loss event so the browser may restore the context, repaints on restore and puts the quality settings back. `watchContextLoss(map, onRestored)` does the same for a map you manage yourself.
+
 ## Levels
 
 One level is shown at a time. `controller.getLevel()` and `setLevel(levelId)` read and change it; `initialLevelId` sets the first one (default: the venue's default level). `controller.on('levelchange', ({ levelId, previous }) => ...)` fires on a change, and returns a function that unsubscribes. The package ships no level switcher: build one from `venue.levels` (`shortName` is meant for its buttons).

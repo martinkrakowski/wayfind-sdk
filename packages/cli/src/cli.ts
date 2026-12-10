@@ -8,9 +8,12 @@ import {
   type Venue,
   type VenueCollection,
 } from '@wayfind-sdk/core';
+import { buildRenderGeometry, withRenderGeometry } from '@wayfind-sdk/core/render-geometry';
 
 export interface CliIo {
   readFile(path: string): Promise<string>;
+  /** Needed only by `build-venue`. */
+  writeFile?(path: string, text: string): Promise<void>;
   stdout(line: string): void;
   stderr(line: string): void;
 }
@@ -21,6 +24,7 @@ const USAGE = [
   'Usage:',
   '  wayfind validate <file> [--json] [--strict]',
   '  wayfind info <file> [--json]',
+  '  wayfind build-venue <in> <out> [--tolerance <metres>] [--json]',
   '  wayfind --help',
   '  wayfind --version',
 ].join('\n');
@@ -28,6 +32,7 @@ const USAGE = [
 class UsageError extends Error {}
 
 interface Options {
+  tolerance: number | undefined;
   json: boolean;
   strict: boolean;
   help: boolean;
@@ -37,8 +42,16 @@ interface Options {
 interface Parsed {
   command: string | undefined;
   file: string | undefined;
+  output: string | undefined;
   extra: number;
   options: Options;
+}
+
+function parseTolerance(text: string | undefined): number | undefined {
+  if (text === undefined) return undefined;
+  const value = Number(text);
+  if (!Number.isFinite(value) || value <= 0) throw new UsageError(`--tolerance must be a positive number of metres, got "${text}"`);
+  return value;
 }
 
 function parse(argv: readonly string[]): Parsed {
@@ -48,6 +61,7 @@ function parse(argv: readonly string[]): Parsed {
       allowPositionals: true,
       options: {
         json: { type: 'boolean', default: false },
+        tolerance: { type: 'string' },
         strict: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
         version: { type: 'boolean', default: false },
@@ -56,8 +70,10 @@ function parse(argv: readonly string[]): Parsed {
     return {
       command: positionals[0],
       file: positionals[1],
+      output: positionals[2],
       extra: Math.max(0, positionals.length - 2),
       options: {
+        tolerance: parseTolerance(values.tolerance),
         json: values.json === true,
         strict: values.strict === true,
         help: values.help === true,
@@ -174,6 +190,26 @@ async function infoCommand(parsed: Parsed, io: CliIo): Promise<number> {
   return 0;
 }
 
+/** `build-venue <in> <out>`: validate a venue and write it with its render geometry precomputed. */
+async function buildVenueCommand(parsed: Parsed, io: CliIo): Promise<number> {
+  const { file, output, extra } = parsed;
+  if (file === undefined || output === undefined || extra > 1) throw new UsageError('Expected an input and an output file for "build-venue"');
+  if (!io.writeFile) throw new UsageError('build-venue needs a way to write files');
+  const input = await loadJson(file, io);
+  const report = validateVenue(input);
+  if (!report.ok) {
+    for (const issue of report.issues) io.stdout(formatIssue(issue));
+    io.stdout(`${countBySeverity(report).errors} errors; cannot build an invalid venue`);
+    return 1;
+  }
+  const venue = parseVenue(input as VenueCollection);
+  const section = buildRenderGeometry(venue, parsed.options.tolerance === undefined ? {} : { toleranceM: parsed.options.tolerance });
+  await io.writeFile(output, JSON.stringify(withRenderGeometry(venue.source, section)));
+  const counts = section.levels.map((level) => ({ level: level.levelId, units: level.units.length }));
+  io.stdout(parsed.options.json ? JSON.stringify({ output, toleranceM: section.toleranceM, levels: counts }) : `Wrote ${output}: render geometry for ${counts.length} levels, ${counts.reduce((n, c) => n + c.units, 0)} spaces (tolerance ${section.toleranceM} m)`);
+  return 0;
+}
+
 async function dispatch(parsed: Parsed, io: CliIo): Promise<number> {
   if (parsed.options.version) {
     io.stdout(VERSION);
@@ -185,6 +221,7 @@ async function dispatch(parsed: Parsed, io: CliIo): Promise<number> {
   }
   if (parsed.command === 'validate') return validateCommand(parsed, io);
   if (parsed.command === 'info') return infoCommand(parsed, io);
+  if (parsed.command === 'build-venue') return buildVenueCommand(parsed, io);
   throw new UsageError(parsed.command === undefined ? 'Missing command' : `Unknown command "${parsed.command}"`);
 }
 

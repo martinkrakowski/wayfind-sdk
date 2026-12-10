@@ -113,6 +113,14 @@ describe('layer groups', () => {
     expect(map.paint(groupLayerId('wf-ghost-floor', P1), 'fill-layer-opacity')).toBe(0);
   });
 
+  it('draws no ghost floor on the low quality tier', () => {
+    map = new FloorFakeMap();
+    controller = attachVenue(map, venue, { Marker: FakeMarker, cartography: { theme: 'light' }, initialLevelId: L1 });
+    controller.setQualityTier('low');
+    createFloorController(controller, { motion: 'full', requestFrame: manualFrames().request });
+    expect(map.paint(groupLayerId('wf-ghost-floor', P1), 'fill-layer-opacity')).toBe(0);
+  });
+
   it('adds connector and ribbon layers and their sources', () => {
     setup();
     expect(map.sources.has('wf-connectors')).toBe(true);

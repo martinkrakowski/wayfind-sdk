@@ -153,19 +153,33 @@ for (const scheme of SCHEMES) {
         w.map.on('render', () => {
           if (probes.some(([x, y]) => w.sample(x, y)[3] === 0)) blank += 1;
         });
+        // Every 2D canvas the switch creates must be read in software (`willReadFrequently`). A read-back from a
+        // GPU-backed canvas waits for the GPU to go idle: 47 to 620 ms per switch while the map was drawing.
+        const gpuCanvases: string[] = [];
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, attributes?: { willReadFrequently?: boolean }) {
+          if (type === '2d' && attributes?.willReadFrequently !== true) gpuCanvases.push(new Error('2d canvas').stack ?? '');
+          return getContext.call(this, type, attributes as never);
+        } as typeof getContext;
         w.controller.setTheme(next);
+        HTMLCanvasElement.prototype.getContext = getContext;
         const applyMs = performance.now() - start;
         const frameMs = await firstFrame;
         await w.ready();
-        return { applyMs, frameMs, baselineMs: baseline, reloads, blank, sourceEvents };
+        return { applyMs, frameMs, baselineMs: baseline, reloads, blank, sourceEvents, gpuCanvases: gpuCanvases.length };
       }, other);
       expect(result.reloads).toBe(0);
       expect(result.blank).toBe(0);
-      // The change itself is a few property updates. The absolute 400 ms frame budget is a device check (P7).
+      expect(result.gpuCanvases).toBe(0);
+      // The change itself is a few property updates and some CPU drawing: 1 to 2 ms on real Chromium, no matter the
+      // renderer, so the limit holds inside the emulated container too. (It was flaky there because the switch
+      // waited on the GPU; see the check above and docs/perf/2026-12-10-p8.md.)
       expect(result.applyMs).toBeLessThanOrEqual(100);
       // The category colours are data-driven, so MapLibre re-lays out each source once (a handful of events, never one per frame).
       expect(result.sourceEvents).toBeLessThanOrEqual(12);
-      // Frame time is only comparable on a fast local software renderer, not under the container's emulated CPU.
+      // The first frame after the switch is rasterised by the software renderer, which the container emulates on
+      // another CPU architecture at a fraction of the speed. Only a native run says anything about it; device
+      // frame times are measured by `npm run perf:tour` and recorded in docs/perf/.
       if (!IN_CONTAINER) expect(result.frameMs).toBeLessThanOrEqual(400);
       const [x, y] = await projectedCentre(page, 'sw-unit');
       expect(deltaE(await pixelAt(page, x, y), THEMES[other].color.unit.byCategory.unit)).toBeLessThanOrEqual(3);

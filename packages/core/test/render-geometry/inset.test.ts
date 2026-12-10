@@ -1,6 +1,6 @@
 import type { Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
-import { insetPolygon } from '../src/geometry/inset.js';
+import { insetPolygon } from '../../src/render-geometry/inset.js';
 
 const M = 1 / 111_320; // degrees of latitude per metre
 /** Axis-aligned rectangle in metres on the equator, where a degree of longitude equals one of latitude. */

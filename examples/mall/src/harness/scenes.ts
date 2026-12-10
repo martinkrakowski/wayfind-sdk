@@ -44,6 +44,8 @@ export interface Scene {
   focus?: string;
   /** A theme fixed by the scene; otherwise the `theme` URL parameter decides. */
   theme?: 'high-contrast';
+  /** Rendering quality tier for the whole page: it fixes MSAA, so it applies when the map is created. */
+  quality?: 'high' | 'balanced' | 'low';
   /** Quality-bar criteria the scene is evidence for. */
   covers: readonly string[];
 }
@@ -105,12 +107,13 @@ const interactive = (id: string, extra: Partial<Scene>, covers: readonly string[
 });
 
 export const SCENES: readonly Scene[] = [
-  { id: 'G01', venue: 'greenfield', levelId: 'level-l1', camera: { centre: ATRIUM_SPOT, zoom: 18.4, bearing: 0, pitch: 0 }, covers: ['C1', 'C4'] },
+  { id: 'G01', venue: 'greenfield', levelId: 'level-l1', camera: { centre: ATRIUM_SPOT, zoom: 18.6, bearing: 0, pitch: 0 }, covers: ['C1', 'C4'] },
   { id: 'G02', venue: 'greenfield', levelId: 'level-l1', camera: { centre: ATRIUM_SPOT, zoom: 18.4, bearing: 30, pitch: 45 }, phone: true, covers: ['C1', 'C2', 'C5'] },
   ring('G03', 0),
   ring('G04', 90),
   ring('G05', 180),
   ring('G06', 270),
+  { id: 'G26', venue: 'greenfield', levelId: 'level-l1', camera: { centre: ATRIUM_SPOT, zoom: 18.8, bearing: 30, pitch: 50 }, quality: 'low', covers: ['B5'] },
   { id: 'G07', venue: 'swatch', camera: { centre: SWATCH_CENTRE, zoom: 19.6, bearing: 0, pitch: 0 }, covers: ['C3', 'C8'] },
   band('G08a', 17),
   band('G08b', 18.5),
@@ -145,7 +148,7 @@ export const SCENES: readonly Scene[] = [
     id: 'G25',
     venue: 'greenfield',
     levelId: 'level-l1',
-    camera: { centre: ATRIUM_SPOT, zoom: 18.4, bearing: 30, pitch: 45 },
+    camera: { centre: ATRIUM_SPOT, zoom: 18.6, bearing: 30, pitch: 45 },
     theme: 'high-contrast',
     selected: OPTICAL,
     focus: 'sp-aldermoor-fenwick',
