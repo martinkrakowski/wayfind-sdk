@@ -1,0 +1,75 @@
+# Front for the API: only the read paths the adapter uses are passed on, GET and HEAD only, CORS added.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-conf
+  namespace: indrz-staging
+data:
+  default.conf: |
+    server {
+        listen 8080;
+        server_name _;
+        client_max_body_size 1k;
+
+        location ~ ^/api/v1/(buildings|floor|space|poi|search|directions)(/|$) {
+            if ($request_method = OPTIONS) {
+                add_header Access-Control-Allow-Origin "*" always;
+                add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+                add_header Access-Control-Allow-Headers "Authorization, Content-Type, Accept" always;
+                add_header Access-Control-Max-Age 600 always;
+                return 204;
+            }
+            if ($request_method !~ ^(GET|HEAD)$) { return 405; }
+            add_header Access-Control-Allow-Origin "*" always;
+            proxy_pass http://api:8000;
+            proxy_set_header Host $http_host;
+            proxy_set_header X-Forwarded-For $remote_addr;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_read_timeout 120s;
+        }
+        location / { return 404; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  namespace: indrz-staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: nginx }
+  template:
+    metadata:
+      labels: { app: nginx }
+    spec:
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.29-alpine
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            tcpSocket: { port: 8080 }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: conf, mountPath: /etc/nginx/conf.d, readOnly: true }
+      volumes:
+        - name: conf
+          configMap: { name: nginx-conf }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+  namespace: indrz-staging
+spec:
+  selector: { app: nginx }
+  ports:
+    - port: 80
+      targetPort: 8080

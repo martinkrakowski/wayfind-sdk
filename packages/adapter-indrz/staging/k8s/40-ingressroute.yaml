@@ -1,0 +1,17 @@
+# Served on the local network only: the name resolves to the host's LAN address. The certificate is
+# the default wildcard in traefik's TLSStore.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: indrz-staging
+  namespace: indrz-staging
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`wayfinding-sdk.solstice.krakowski.cloud`)
+      services:
+        - name: nginx
+          port: 80
+  tls: {}

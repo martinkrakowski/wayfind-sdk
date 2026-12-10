@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createIndrzAdapter } from '../src/adapter.js';
 
-// Runs against a real INDRZ server. Skipped unless INDRZ_BASE_URL is set; CI never sets it.
+// Runs against a real INDRZ server. Skipped unless INDRZ_BASE_URL or INDRZ_TOKEN is set; CI sets neither.
 //   INDRZ_BASE_URL=https://your-instance [INDRZ_TOKEN=...] [INDRZ_BUILDING_ID=1] npx vitest run packages/adapter-indrz/test/live.contract.test.ts
-const baseUrl = process.env.INDRZ_BASE_URL;
+// With only INDRZ_TOKEN set it uses the staging server (docs/indrz-staging.md), building 1.
+const STAGING_URL = 'https://wayfinding-sdk.solstice.krakowski.cloud';
 const token = process.env.INDRZ_TOKEN;
-const buildingId = process.env.INDRZ_BUILDING_ID === undefined ? undefined : Number(process.env.INDRZ_BUILDING_ID);
+const explicitUrl = process.env.INDRZ_BASE_URL;
+const baseUrl = explicitUrl === undefined || explicitUrl === '' ? (token === undefined || token === '' ? undefined : STAGING_URL) : explicitUrl;
+const usingStaging = explicitUrl === undefined || explicitUrl === '';
+const buildingId = process.env.INDRZ_BUILDING_ID === undefined ? (usingStaging ? 1 : undefined) : Number(process.env.INDRZ_BUILDING_ID);
 
 describe.skipIf(baseUrl === undefined || baseUrl === '')('live contract: INDRZ server', () => {
   const adapter = () =>
