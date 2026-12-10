@@ -1,0 +1,2963 @@
+{
+  "type": "FeatureCollection",
+  "wayfind": {
+    "schema": 1,
+    "id": "harbour-mall",
+    "name": "Harbour Mall",
+    "defaultLevelId": "level-1",
+    "walkingSpeedMps": 1.2
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -30,
+              45
+            ],
+            [
+              -29.9984738,
+              45
+            ],
+            [
+              -29.9984738,
+              45.0005396
+            ],
+            [
+              -30,
+              45.0005396
+            ],
+            [
+              -30,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "level",
+        "id": "level-1",
+        "ordinal": 0,
+        "name": "Level 1",
+        "shortName": "L1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9997456,
+              45
+            ],
+            [
+              -29.9987282,
+              45
+            ],
+            [
+              -29.9987282,
+              45.0005396
+            ],
+            [
+              -29.9997456,
+              45.0005396
+            ],
+            [
+              -29.9997456,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "level",
+        "id": "level-2",
+        "ordinal": 1,
+        "name": "Level 2",
+        "shortName": "L2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -30,
+              45.0002248
+            ],
+            [
+              -29.9984738,
+              45.0002248
+            ],
+            [
+              -29.9984738,
+              45.0003148
+            ],
+            [
+              -30,
+              45.0003148
+            ],
+            [
+              -30,
+              45.0002248
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-walkway",
+        "levelId": "level-1",
+        "category": "walkway",
+        "name": "Main Concourse"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9992878,
+              45
+            ],
+            [
+              -29.999186,
+              45
+            ],
+            [
+              -29.999186,
+              45.0002248
+            ],
+            [
+              -29.9992878,
+              45.0002248
+            ],
+            [
+              -29.9992878,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-south-hall",
+        "levelId": "level-1",
+        "category": "walkway",
+        "name": "South Entrance Hall"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -30,
+              45.0003148
+            ],
+            [
+              -29.9997456,
+              45.0003148
+            ],
+            [
+              -29.9997456,
+              45.0005396
+            ],
+            [
+              -30,
+              45.0005396
+            ],
+            [
+              -30,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-n1",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9997456,
+              45.0003148
+            ],
+            [
+              -29.9994913,
+              45.0003148
+            ],
+            [
+              -29.9994913,
+              45.0005396
+            ],
+            [
+              -29.9997456,
+              45.0005396
+            ],
+            [
+              -29.9997456,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-n2",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9994913,
+              45.0003148
+            ],
+            [
+              -29.9992369,
+              45.0003148
+            ],
+            [
+              -29.9992369,
+              45.0005396
+            ],
+            [
+              -29.9994913,
+              45.0005396
+            ],
+            [
+              -29.9994913,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-n3",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9992369,
+              45.0003148
+            ],
+            [
+              -29.9989825,
+              45.0003148
+            ],
+            [
+              -29.9989825,
+              45.0005396
+            ],
+            [
+              -29.9992369,
+              45.0005396
+            ],
+            [
+              -29.9992369,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-n4",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9989825,
+              45.0003148
+            ],
+            [
+              -29.9987282,
+              45.0003148
+            ],
+            [
+              -29.9987282,
+              45.0005396
+            ],
+            [
+              -29.9989825,
+              45.0005396
+            ],
+            [
+              -29.9989825,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-n5",
+        "levelId": "level-1",
+        "category": "restroom",
+        "name": "Restrooms"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9987282,
+              45.0003148
+            ],
+            [
+              -29.9984738,
+              45.0003148
+            ],
+            [
+              -29.9984738,
+              45.0005396
+            ],
+            [
+              -29.9987282,
+              45.0005396
+            ],
+            [
+              -29.9987282,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-n6",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -30,
+              45
+            ],
+            [
+              -29.9997456,
+              45
+            ],
+            [
+              -29.9997456,
+              45.0002248
+            ],
+            [
+              -30,
+              45.0002248
+            ],
+            [
+              -30,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-s1",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9997456,
+              45
+            ],
+            [
+              -29.9994913,
+              45
+            ],
+            [
+              -29.9994913,
+              45.0002248
+            ],
+            [
+              -29.9997456,
+              45.0002248
+            ],
+            [
+              -29.9997456,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-s2",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9994913,
+              45
+            ],
+            [
+              -29.9992878,
+              45
+            ],
+            [
+              -29.9992878,
+              45.0002248
+            ],
+            [
+              -29.9994913,
+              45.0002248
+            ],
+            [
+              -29.9994913,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-s3",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.999186,
+              45
+            ],
+            [
+              -29.9989825,
+              45
+            ],
+            [
+              -29.9989825,
+              45.0002248
+            ],
+            [
+              -29.999186,
+              45.0002248
+            ],
+            [
+              -29.999186,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-s4",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9989825,
+              45
+            ],
+            [
+              -29.9987282,
+              45
+            ],
+            [
+              -29.9987282,
+              45.0002248
+            ],
+            [
+              -29.9989825,
+              45.0002248
+            ],
+            [
+              -29.9989825,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-s5",
+        "levelId": "level-1",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9987282,
+              45
+            ],
+            [
+              -29.9984738,
+              45
+            ],
+            [
+              -29.9984738,
+              45.0002248
+            ],
+            [
+              -29.9987282,
+              45.0002248
+            ],
+            [
+              -29.9987282,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l1-s6",
+        "levelId": "level-1",
+        "category": "nonpublic"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9997456,
+              45.0002248
+            ],
+            [
+              -29.9987282,
+              45.0002248
+            ],
+            [
+              -29.9987282,
+              45.0003148
+            ],
+            [
+              -29.9997456,
+              45.0003148
+            ],
+            [
+              -29.9997456,
+              45.0002248
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-walkway",
+        "levelId": "level-2",
+        "category": "walkway",
+        "name": "Upper Gallery"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9997456,
+              45.0003148
+            ],
+            [
+              -29.9994913,
+              45.0003148
+            ],
+            [
+              -29.9994913,
+              45.0005396
+            ],
+            [
+              -29.9997456,
+              45.0005396
+            ],
+            [
+              -29.9997456,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-n1",
+        "levelId": "level-2",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9994913,
+              45.0003148
+            ],
+            [
+              -29.9992369,
+              45.0003148
+            ],
+            [
+              -29.9992369,
+              45.0005396
+            ],
+            [
+              -29.9994913,
+              45.0005396
+            ],
+            [
+              -29.9994913,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-n2",
+        "levelId": "level-2",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9992369,
+              45.0003148
+            ],
+            [
+              -29.9989825,
+              45.0003148
+            ],
+            [
+              -29.9989825,
+              45.0005396
+            ],
+            [
+              -29.9992369,
+              45.0005396
+            ],
+            [
+              -29.9992369,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-n3",
+        "levelId": "level-2",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9989825,
+              45.0003148
+            ],
+            [
+              -29.9987282,
+              45.0003148
+            ],
+            [
+              -29.9987282,
+              45.0005396
+            ],
+            [
+              -29.9989825,
+              45.0005396
+            ],
+            [
+              -29.9989825,
+              45.0003148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-n4",
+        "levelId": "level-2",
+        "category": "restroom",
+        "name": "Restrooms"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9997456,
+              45
+            ],
+            [
+              -29.9992369,
+              45
+            ],
+            [
+              -29.9992369,
+              45.0002248
+            ],
+            [
+              -29.9997456,
+              45.0002248
+            ],
+            [
+              -29.9997456,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-s1",
+        "levelId": "level-2",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -29.9992369,
+              45
+            ],
+            [
+              -29.9987282,
+              45
+            ],
+            [
+              -29.9987282,
+              45.0002248
+            ],
+            [
+              -29.9992369,
+              45.0002248
+            ],
+            [
+              -29.9992369,
+              45
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "space",
+        "id": "l2-s2",
+        "levelId": "level-2",
+        "category": "unit"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -30,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-west-entrance",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-walkway"
+        ],
+        "entrance": true,
+        "name": "West Parking Entrance"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9984738,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-east-entrance",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-walkway"
+        ],
+        "entrance": true,
+        "name": "East Parking Entrance"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9992369,
+          45
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-south-entrance",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-south-hall"
+        ],
+        "entrance": true,
+        "name": "South Parking Entrance"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9998728,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-n1",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-n1",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-n2",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-n2",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-n3",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-n3",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-n4",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-n4",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-n5",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-n5",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.998601,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-n6",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-n6",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9998728,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-s1",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-s1",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-s2",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-s2",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-s3",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-s3",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-s4",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-s4",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l1-s5",
+        "levelId": "level-1",
+        "spaceIds": [
+          "l1-s5",
+          "l1-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l2-n1",
+        "levelId": "level-2",
+        "spaceIds": [
+          "l2-n1",
+          "l2-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l2-n2",
+        "levelId": "level-2",
+        "spaceIds": [
+          "l2-n2",
+          "l2-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l2-n3",
+        "levelId": "level-2",
+        "spaceIds": [
+          "l2-n3",
+          "l2-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l2-n4",
+        "levelId": "level-2",
+        "spaceIds": [
+          "l2-n4",
+          "l2-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l2-s1",
+        "levelId": "level-2",
+        "spaceIds": [
+          "l2-s1",
+          "l2-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "opening",
+        "id": "op-l2-s2",
+        "levelId": "level-2",
+        "spaceIds": [
+          "l2-s2",
+          "l2-walkway"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-copper-kettle",
+        "name": "Copper Kettle Café",
+        "categories": [
+          "food",
+          "cafe"
+        ],
+        "spaceIds": [
+          "l1-n1"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-lantern-pharmacy",
+        "name": "Lantern Pharmacy",
+        "categories": [
+          "health",
+          "pharmacy"
+        ],
+        "spaceIds": [
+          "l1-n2"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-tidewater-books",
+        "name": "Tidewater Books",
+        "categories": [
+          "shopping",
+          "books"
+        ],
+        "spaceIds": [
+          "l1-n3"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-gull-anchor",
+        "name": "Gull & Anchor Outfitters",
+        "categories": [
+          "shopping",
+          "clothing"
+        ],
+        "spaceIds": [
+          "l1-n4"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-pixel-arcade",
+        "name": "Pixel Arcade",
+        "categories": [
+          "entertainment"
+        ],
+        "spaceIds": [
+          "l1-n6"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-saltline-grocer",
+        "name": "Saltline Grocer",
+        "categories": [
+          "food",
+          "grocery"
+        ],
+        "spaceIds": [
+          "l1-s1"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-marigold-florist",
+        "name": "Marigold Florist",
+        "categories": [
+          "shopping",
+          "flowers"
+        ],
+        "spaceIds": [
+          "l1-s2"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-northlight-optics",
+        "name": "Northlight Optics",
+        "categories": [
+          "health",
+          "eyewear"
+        ],
+        "spaceIds": [
+          "l1-s3"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-guest-services",
+        "name": {
+          "en": "Guest Services",
+          "fr": "Service à la clientèle"
+        },
+        "categories": [
+          "services"
+        ],
+        "spaceIds": [
+          "l1-s4"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-foghorn-records",
+        "name": "Foghorn Records",
+        "categories": [
+          "shopping",
+          "music"
+        ],
+        "spaceIds": [
+          "l1-s5"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-driftwood-toys",
+        "name": "Driftwood Toys",
+        "categories": [
+          "shopping",
+          "toys"
+        ],
+        "spaceIds": [
+          "l2-n1"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-compass-travel",
+        "name": "Compass Travel",
+        "categories": [
+          "services",
+          "travel"
+        ],
+        "spaceIds": [
+          "l2-n2"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-kelp-home",
+        "name": "Kelp & Co. Home",
+        "categories": [
+          "shopping",
+          "home"
+        ],
+        "spaceIds": [
+          "l2-n3"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-quayside-food-court",
+        "name": "Quayside Food Court",
+        "categories": [
+          "food"
+        ],
+        "spaceIds": [
+          "l2-s1"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "occupant",
+        "id": "occ-starboard-cinema",
+        "name": "Starboard Cinema",
+        "categories": [
+          "entertainment",
+          "cinema"
+        ],
+        "spaceIds": [
+          "l2-s2"
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -30,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-0",
+        "levelId": "level-1",
+        "openingId": "op-west-entrance"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9998728,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-10",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996948,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-24",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-30",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-50",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9992878,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-56",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9992369,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-60",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.999186,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-64",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-70",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9989317,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-84",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-90",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.998601,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-110",
+        "levelId": "level-1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9984738,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-c-120",
+        "levelId": "level-1",
+        "openingId": "op-east-entrance"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9992369,
+          45
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n1-south-entrance",
+        "levelId": "level-1",
+        "openingId": "op-south-entrance"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996948,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-24",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-30",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-50",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9992878,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-56",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.999186,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-64",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-70",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9989317,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-84",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0002698
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n2-c-90",
+        "levelId": "level-2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9998728,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-n1",
+        "levelId": "level-1",
+        "spaceId": "l1-n1",
+        "openingId": "op-l1-n1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-n2",
+        "levelId": "level-1",
+        "spaceId": "l1-n2",
+        "openingId": "op-l1-n2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-n3",
+        "levelId": "level-1",
+        "spaceId": "l1-n3",
+        "openingId": "op-l1-n3"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-n4",
+        "levelId": "level-1",
+        "spaceId": "l1-n4",
+        "openingId": "op-l1-n4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-n5",
+        "levelId": "level-1",
+        "spaceId": "l1-n5",
+        "openingId": "op-l1-n5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.998601,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-n6",
+        "levelId": "level-1",
+        "spaceId": "l1-n6",
+        "openingId": "op-l1-n6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9998728,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-s1",
+        "levelId": "level-1",
+        "spaceId": "l1-s1",
+        "openingId": "op-l1-s1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-s2",
+        "levelId": "level-1",
+        "spaceId": "l1-s2",
+        "openingId": "op-l1-s2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-s3",
+        "levelId": "level-1",
+        "spaceId": "l1-s3",
+        "openingId": "op-l1-s3"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-s4",
+        "levelId": "level-1",
+        "spaceId": "l1-s4",
+        "openingId": "op-l1-s4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l1-s5",
+        "levelId": "level-1",
+        "spaceId": "l1-s5",
+        "openingId": "op-l1-s5"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9996185,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l2-n1",
+        "levelId": "level-2",
+        "spaceId": "l2-n1",
+        "openingId": "op-l2-n1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l2-n2",
+        "levelId": "level-2",
+        "spaceId": "l2-n2",
+        "openingId": "op-l2-n2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l2-n3",
+        "levelId": "level-2",
+        "spaceId": "l2-n3",
+        "openingId": "op-l2-n3"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9988554,
+          45.0003148
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l2-n4",
+        "levelId": "level-2",
+        "spaceId": "l2-n4",
+        "openingId": "op-l2-n4"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9993641,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l2-s1",
+        "levelId": "level-2",
+        "spaceId": "l2-s1",
+        "openingId": "op-l2-s1"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -29.9991097,
+          45.0002248
+        ]
+      },
+      "properties": {
+        "kind": "node",
+        "id": "n-l2-s2",
+        "levelId": "level-2",
+        "spaceId": "l2-s2",
+        "openingId": "op-l2-s2"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -30,
+            45.0002698
+          ],
+          [
+            -29.9998728,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-0--n1-c-10",
+        "from": "n1-c-0",
+        "to": "n1-c-10"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9998728,
+            45.0002698
+          ],
+          [
+            -29.9996948,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-10--n1-c-24",
+        "from": "n1-c-10",
+        "to": "n1-c-24"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996948,
+            45.0002698
+          ],
+          [
+            -29.9996185,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-24--n1-c-30",
+        "from": "n1-c-24",
+        "to": "n1-c-30"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996185,
+            45.0002698
+          ],
+          [
+            -29.9993641,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-30--n1-c-50",
+        "from": "n1-c-30",
+        "to": "n1-c-50"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9993641,
+            45.0002698
+          ],
+          [
+            -29.9992878,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-50--n1-c-56",
+        "from": "n1-c-50",
+        "to": "n1-c-56"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9992878,
+            45.0002698
+          ],
+          [
+            -29.9992369,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-56--n1-c-60",
+        "from": "n1-c-56",
+        "to": "n1-c-60"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9992369,
+            45.0002698
+          ],
+          [
+            -29.999186,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-60--n1-c-64",
+        "from": "n1-c-60",
+        "to": "n1-c-64"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.999186,
+            45.0002698
+          ],
+          [
+            -29.9991097,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-64--n1-c-70",
+        "from": "n1-c-64",
+        "to": "n1-c-70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9991097,
+            45.0002698
+          ],
+          [
+            -29.9989317,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-70--n1-c-84",
+        "from": "n1-c-70",
+        "to": "n1-c-84"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9989317,
+            45.0002698
+          ],
+          [
+            -29.9988554,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-84--n1-c-90",
+        "from": "n1-c-84",
+        "to": "n1-c-90"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9988554,
+            45.0002698
+          ],
+          [
+            -29.998601,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-90--n1-c-110",
+        "from": "n1-c-90",
+        "to": "n1-c-110"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.998601,
+            45.0002698
+          ],
+          [
+            -29.9984738,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-c-110--n1-c-120",
+        "from": "n1-c-110",
+        "to": "n1-c-120"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9992369,
+            45
+          ],
+          [
+            -29.9992369,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n1-south-entrance--n1-c-60",
+        "from": "n1-south-entrance",
+        "to": "n1-c-60"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996948,
+            45.0002698
+          ],
+          [
+            -29.9996185,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-24--n2-c-30",
+        "from": "n2-c-24",
+        "to": "n2-c-30"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996185,
+            45.0002698
+          ],
+          [
+            -29.9993641,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-30--n2-c-50",
+        "from": "n2-c-30",
+        "to": "n2-c-50"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9993641,
+            45.0002698
+          ],
+          [
+            -29.9992878,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-50--n2-c-56",
+        "from": "n2-c-50",
+        "to": "n2-c-56"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9992878,
+            45.0002698
+          ],
+          [
+            -29.999186,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-56--n2-c-64",
+        "from": "n2-c-56",
+        "to": "n2-c-64"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.999186,
+            45.0002698
+          ],
+          [
+            -29.9991097,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-64--n2-c-70",
+        "from": "n2-c-64",
+        "to": "n2-c-70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9991097,
+            45.0002698
+          ],
+          [
+            -29.9989317,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-70--n2-c-84",
+        "from": "n2-c-70",
+        "to": "n2-c-84"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9989317,
+            45.0002698
+          ],
+          [
+            -29.9988554,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n2-c-84--n2-c-90",
+        "from": "n2-c-84",
+        "to": "n2-c-90"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9998728,
+            45.0003148
+          ],
+          [
+            -29.9998728,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-n1--n1-c-10",
+        "from": "n-l1-n1",
+        "to": "n1-c-10"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996185,
+            45.0003148
+          ],
+          [
+            -29.9996185,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-n2--n1-c-30",
+        "from": "n-l1-n2",
+        "to": "n1-c-30"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9993641,
+            45.0003148
+          ],
+          [
+            -29.9993641,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-n3--n1-c-50",
+        "from": "n-l1-n3",
+        "to": "n1-c-50"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9991097,
+            45.0003148
+          ],
+          [
+            -29.9991097,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-n4--n1-c-70",
+        "from": "n-l1-n4",
+        "to": "n1-c-70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9988554,
+            45.0003148
+          ],
+          [
+            -29.9988554,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-n5--n1-c-90",
+        "from": "n-l1-n5",
+        "to": "n1-c-90"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.998601,
+            45.0003148
+          ],
+          [
+            -29.998601,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-n6--n1-c-110",
+        "from": "n-l1-n6",
+        "to": "n1-c-110",
+        "accessible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9998728,
+            45.0002248
+          ],
+          [
+            -29.9998728,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-s1--n1-c-10",
+        "from": "n-l1-s1",
+        "to": "n1-c-10"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996185,
+            45.0002248
+          ],
+          [
+            -29.9996185,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-s2--n1-c-30",
+        "from": "n-l1-s2",
+        "to": "n1-c-30"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9993641,
+            45.0002248
+          ],
+          [
+            -29.9993641,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-s3--n1-c-50",
+        "from": "n-l1-s3",
+        "to": "n1-c-50"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9991097,
+            45.0002248
+          ],
+          [
+            -29.9991097,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-s4--n1-c-70",
+        "from": "n-l1-s4",
+        "to": "n1-c-70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9988554,
+            45.0002248
+          ],
+          [
+            -29.9988554,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l1-s5--n1-c-90",
+        "from": "n-l1-s5",
+        "to": "n1-c-90"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9996185,
+            45.0003148
+          ],
+          [
+            -29.9996185,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l2-n1--n2-c-30",
+        "from": "n-l2-n1",
+        "to": "n2-c-30"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9993641,
+            45.0003148
+          ],
+          [
+            -29.9993641,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l2-n2--n2-c-50",
+        "from": "n-l2-n2",
+        "to": "n2-c-50"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9991097,
+            45.0003148
+          ],
+          [
+            -29.9991097,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l2-n3--n2-c-70",
+        "from": "n-l2-n3",
+        "to": "n2-c-70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9988554,
+            45.0003148
+          ],
+          [
+            -29.9988554,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l2-n4--n2-c-90",
+        "from": "n-l2-n4",
+        "to": "n2-c-90"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9993641,
+            45.0002248
+          ],
+          [
+            -29.9993641,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l2-s1--n2-c-50",
+        "from": "n-l2-s1",
+        "to": "n2-c-50"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -29.9991097,
+            45.0002248
+          ],
+          [
+            -29.9991097,
+            45.0002698
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "edge",
+        "id": "e-n-l2-s2--n2-c-70",
+        "from": "n-l2-s2",
+        "to": "n2-c-70"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "connector",
+        "id": "conn-stairs",
+        "type": "stairs",
+        "nodeIds": [
+          "n1-c-24",
+          "n2-c-24"
+        ],
+        "direction": "both"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "connector",
+        "id": "conn-escalator-up",
+        "type": "escalator",
+        "nodeIds": [
+          "n1-c-56",
+          "n2-c-56"
+        ],
+        "direction": "up"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "connector",
+        "id": "conn-escalator-down",
+        "type": "escalator",
+        "nodeIds": [
+          "n1-c-64",
+          "n2-c-64"
+        ],
+        "direction": "down"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "kind": "connector",
+        "id": "conn-elevator",
+        "type": "elevator",
+        "nodeIds": [
+          "n1-c-84",
+          "n2-c-84"
+        ],
+        "direction": "both"
+      }
+    }
+  ]
+}
