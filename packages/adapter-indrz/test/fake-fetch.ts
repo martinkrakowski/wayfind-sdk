@@ -40,10 +40,16 @@ function headersOf(init: RequestInit | undefined): Record<string, string> {
  * Maps a request URL to a fixture. `routes` keys are paths after `/api/v1/` (or full URLs).
  * An unmapped URL throws, so a test fails instead of the adapter hiding it as a network error.
  */
+function urlOf(input: string | URL | Request): string {
+  if (typeof input === 'string') return input;
+  if (input instanceof URL) return input.href;
+  return input.url;
+}
+
 export function createFakeFetch(routes: Readonly<Record<string, FakeReply>>): FakeFetch {
   const calls: FakeCall[] = [];
   const fakeFetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const url = urlOf(input);
     calls.push({ url, headers: headersOf(init) });
     if (init?.signal?.aborted === true) {
       return Promise.reject(new DOMException('The operation was aborted', 'AbortError'));

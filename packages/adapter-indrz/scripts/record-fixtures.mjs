@@ -1,20 +1,35 @@
 #!/usr/bin/env node
 // Records INDRZ responses into ./recorded for a reviewer to compare with the adapter's assumptions.
-//   INDRZ_BASE_URL=https://your-instance [INDRZ_TOKEN=...] node record-fixtures.mjs [queries.json]
-// queries.json: { "buildingId": 1, "floorId": 2, "spaceIds": [1, 2], "poiIds": [3, 4], "searchTerm": "books" }
+//   INDRZ_BASE_URL=https://your-instance [INDRZ_TOKEN=...] node record-fixtures.mjs
+// Optional queries, read from recorded/queries.json (a fixed path; no CLI arguments are accepted):
+//   { "buildingId": 1, "floorId": 2, "spaceIds": [1, 2], "poiIds": [3, 4], "searchTerm": "books" }
 // The token is sent as a header only and is never written to disk or printed.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-let baseUrl = process.env.INDRZ_BASE_URL ?? '';
-while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
 const token = process.env.INDRZ_TOKEN;
-if (baseUrl === '') {
-  console.error('Set INDRZ_BASE_URL to the server root, for example https://maps.example.org');
-  process.exit(1);
+
+/** The server root, parsed and checked: http(s) only, no credentials, query or fragment. */
+function serverRoot(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    console.error('Set INDRZ_BASE_URL to the server root, for example https://maps.example.org');
+    process.exit(1);
+  }
+  const plain = url.username === '' && url.password === '' && url.search === '' && url.hash === '';
+  if (!['http:', 'https:'].includes(url.protocol) || !plain) {
+    console.error('INDRZ_BASE_URL must be an http(s) server root with no credentials, query or fragment');
+    process.exit(1);
+  }
+  let path = url.pathname;
+  while (path.endsWith('/')) path = path.slice(0, -1);
+  return new URL(`${path}/api/v1/`, url.origin);
 }
+const apiRoot = serverRoot(process.env.INDRZ_BASE_URL ?? '');
 
 const packageDir = resolve(here, '..');
 
@@ -24,15 +39,12 @@ function isInside(parent, target) {
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 
-const queriesArg = process.argv[2];
+const queriesPath = join(packageDir, 'recorded', 'queries.json');
 let queries = {};
-if (queriesArg !== undefined) {
-  const queriesPath = resolve(queriesArg);
-  if (!isInside(packageDir, queriesPath)) {
-    console.error('The queries file must be inside the adapter-indrz package directory');
-    process.exit(1);
-  }
+try {
   queries = JSON.parse(await readFile(queriesPath, 'utf8'));
+} catch {
+  // No queries file: the defaults below are used.
 }
 
 function requireInteger(value, name) {
@@ -70,7 +82,7 @@ await mkdir(outDir, { recursive: true });
 // Independent requests, so they run together; output lines are printed in list order afterwards.
 const lines = await Promise.all(
   Object.entries(requests).map(async ([file, path]) => {
-    const response = await fetch(`${baseUrl}/api/v1/${path}`, { headers });
+    const response = await fetch(new URL(path, apiRoot), { headers });
     const text = await response.text();
     let keys = 'not JSON';
     try {
