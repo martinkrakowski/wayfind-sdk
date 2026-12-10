@@ -200,8 +200,8 @@ describe('controller, 3D cartography', () => {
     controller.on('themechange', ({ theme }) => seen.push(theme.name));
     controller.setTheme('dark');
     expect(seen).toEqual(['wayfind-dark']);
-    expect(controller.getTheme()?.scheme).toBe('dark');
-    expect(controller.theme.routeColor).toBe(controller.getTheme()?.color.route.line);
+    expect(controller.getActiveTheme()?.scheme).toBe('dark');
+    expect(controller.theme.routeColor).toBe(controller.getActiveTheme()?.color.route.line);
     expect(callsFor('addSource')).toHaveLength(before.sources);
     expect(callsFor('addLayer')).toHaveLength(before.layers);
     expect(callsFor('setPaintProperty').length).toBeGreaterThan(10);
@@ -210,7 +210,7 @@ describe('controller, 3D cartography', () => {
 
   it('setTheme needs the cartography option', () => {
     expect(() => attach().setTheme('dark')).toThrow(/cartography/);
-    expect(attach().getTheme()).toBeNull();
+    expect(attach().getActiveTheme()).toBeNull();
   });
 
   it('changing level re-filters every cartography layer but the background', () => {

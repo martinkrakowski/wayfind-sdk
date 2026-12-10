@@ -136,7 +136,6 @@ export function insetPolygon(polygon: Polygon, metres: number): Polygon | null {
   const toLocal = (p: Position): Pt => [((p[0] ?? 0) - lng0) * kx, ((p[1] ?? 0) - lat0) * METRES_PER_DEGREE];
   const toGeo = (p: Pt): Position => [lng0 + p[0] / kx, lat0 + p[1] / METRES_PER_DEGREE];
 
-  const before: Pt[][] = [];
   const after: Pt[][] = [];
   for (const [index, source] of polygon.coordinates.entries()) {
     let ring = open(source, toLocal);
@@ -147,7 +146,6 @@ export function insetPolygon(polygon: Polygon, metres: number): Polygon | null {
     if (!moved || !keepsDirection(ring, moved)) return null;
     const area = signedArea(moved);
     if ((index === 0 && area < MIN_AREA_M2) || (index > 0 && area > -MIN_AREA_M2)) return null;
-    before.push(ring);
     after.push(moved);
   }
   if (selfIntersects(after)) return null;

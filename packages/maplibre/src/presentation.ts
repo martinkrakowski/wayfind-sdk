@@ -8,8 +8,6 @@ import {
   cartographyLight,
   paintByLayerId,
 } from './style/cartography.js';
-import { darkTheme } from './theme/dark.js';
-import { lightTheme } from './theme/light.js';
 import type { WayfindTheme } from './theme/types.js';
 import type { MapLike, VenueTheme } from './types.js';
 import { buildVenueLayers, buildVenueSources, LAYER_IDS, SOURCE_IDS } from './venue-layers.js';
@@ -80,4 +78,5 @@ export function cartographyMapOptions(): { maxPitch: number; canvasContextAttrib
   return { maxPitch: 75, canvasContextAttributes: { antialias: true } };
 }
 
-export { darkTheme, lightTheme };
+export { darkTheme } from './theme/dark.js';
+export { lightTheme } from './theme/light.js';

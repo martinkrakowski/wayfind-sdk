@@ -7,6 +7,11 @@ import { columnPixels, contrast, deltaE, openScene, pixelAt, projectedCentre, pr
 import type { Scheme } from './sample.js';
 
 const IN_CONTAINER = process.env.WAYFIND_VISUAL_DOCKER === '1';
+/** Call inside a describe: goldens run only in the pinned container, so they skip everywhere else. */
+function skipOutsideContainer(): void {
+  test.skip(!IN_CONTAINER, 'goldens run only in the pinned container');
+}
+
 const THEMES: Record<Scheme, WayfindTheme> = { light: lightTheme, dark: darkTheme };
 const SCHEMES: Scheme[] = ['light', 'dark'];
 const ALL_CATEGORIES = ['unit', 'restroom', 'other', 'nonpublic', 'walkway', 'parking'] as const;
@@ -24,7 +29,7 @@ async function moveCamera(page: Page, camera: { zoom: number; pitch: number; bea
 
 // ---- Goldens (pixel comparison). Only inside the pinned container; see Dockerfile. ----
 test.describe('goldens', () => {
-  test.skip(!IN_CONTAINER, 'Goldens are generated and compared only inside the pinned Playwright container.');
+  skipOutsideContainer();
   for (const scene of SCENES) {
     for (const scheme of SCHEMES) {
       // Every scene at 1280x800; scenes marked `phone` also at 390x844, DPR 2.
@@ -52,7 +57,7 @@ test('self-test: a shifted roof colour fails the colour assertion', async ({ pag
 });
 
 test.describe('self-test: goldens', () => {
-  test.skip(!IN_CONTAINER, 'Goldens are generated and compared only inside the pinned Playwright container.');
+  skipOutsideContainer();
   test('a shifted roof colour fails the golden', async ({ page }) => {
     await openScene(page, 'G07', 'light');
     await page.evaluate(async (theme) => {

@@ -1,3 +1,4 @@
+import { sharedTokens } from './shared.js';
 import type { WayfindTheme } from './types.js';
 
 export const darkTheme: WayfindTheme = {
@@ -32,7 +33,7 @@ export const darkTheme: WayfindTheme = {
     ghost: { fill: '#232b36', edge: '#3a4552' },
     shadow: '#000000',
   },
-  elevation: { unitHeight: 3, navUnitHeight: 2.4, rimWidth: 0.2, roofCap: 0.05, connectorHeight: 3, floorSpacing: 8 },
+  ...sharedTokens,
   light: {
     anchor: 'viewport',
     position: [1.15, 210, 30],
@@ -42,21 +43,4 @@ export const darkTheme: WayfindTheme = {
     verticalGradient: false,
   },
   shadow: { contactWidthPx: 4, contactBlurPx: 3, contactOpacity: 0.55, dropOffsetPx: [2, 3], dropOpacity: 0.25 },
-  opacity: { ghostBelow: 0.35, ghostAbove: 0.15, xray: 0.25, stackedInactive: 0.5 },
-  route: {
-    widthStops: [[17, 3], [20, 6], [22, 10]],
-    casingPx: 2,
-    cornerRadiusM: 0.75,
-    chevronSpacingPx: 56,
-    sheen: false,
-  },
-  type: {
-    fontStack: ['Wayfind Sans', 'system-ui', 'sans-serif'],
-    unitSizeStops: [[18, 11], [20, 13], [22, 16]],
-    amenitySizePx: 14,
-    haloWidthPx: 1.5,
-    maxWidthEm: 7,
-    scale: 1,
-  },
-  lod: { rimMinZoom: 18, contactMinZoom: 17.5, blockMinZoom: 16 },
 };

@@ -50,6 +50,6 @@ describe('deriveRenderGeometry', () => {
 
   it('works on the small fixture too', () => {
     const small = parseVenue(harbourMall);
-    expect(deriveRenderGeometry(small, lightTheme).length).toBe(small.levels.length);
+    expect(deriveRenderGeometry(small, lightTheme)).toHaveLength(small.levels.length);
   });
 });

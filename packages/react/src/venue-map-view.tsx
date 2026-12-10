@@ -102,7 +102,7 @@ export function VenueMapView(props: Readonly<VenueMapViewProps>): React.JSX.Elem
 
   const { wayfindTheme } = props;
   useEffect(() => {
-    if (controller?.getTheme() && wayfindTheme !== undefined) controller.setTheme(wayfindTheme);
+    if (controller?.getActiveTheme() && wayfindTheme !== undefined) controller.setTheme(wayfindTheme);
   }, [controller, wayfindTheme]);
 
   useEffect(() => {

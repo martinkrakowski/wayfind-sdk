@@ -11,4 +11,7 @@ WORKDIR /work
 
 # The repository is bind-mounted at /work and node_modules lives in a named volume, so the container
 # installs Linux binaries without touching the host's. scripts/visual-docker.sh sets this up.
+# The Playwright image ships an unprivileged user; the mounted repository is writable by it on Linux hosts.
+USER pwuser
+
 ENTRYPOINT ["bash", "-c", "npm ci --ignore-scripts --no-audit --no-fund && npx playwright test -c tests/visual/playwright.config.ts \"$@\"", "--"]

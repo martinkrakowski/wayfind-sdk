@@ -1,9 +1,8 @@
 import type { Page } from '@playwright/test';
-import { contrast, deltaE, parseColor, toHex } from '../../packages/maplibre/src/theme/index.js';
 import type { Rgb } from '../../packages/maplibre/src/theme/index.js';
 
-export { contrast, deltaE, parseColor, toHex };
-export type { Rgb };
+export { contrast, deltaE, parseColor, toHex } from '../../packages/maplibre/src/theme/index.js';
+export type { Rgb } from '../../packages/maplibre/src/theme/index.js';
 
 export type Scheme = 'light' | 'dark';
 
@@ -14,11 +13,11 @@ export async function openScene(page: Page, scene: string, theme: Scheme, dpr = 
 }
 
 /** Screen position (CSS px) of every ring vertex of a space, lowest on screen first. */
-export async function projectedCorners(page: Page, spaceId: string): Promise<Array<[number, number]>> {
+export function projectedCorners(page: Page, spaceId: string): Promise<Array<[number, number]>> {
   return page.evaluate((id) => {
     const w = window.__wayfind;
     const space = w?.venue.space(id);
-    if (!w || !space || space.geometry.type !== 'Polygon') throw new Error(`No polygon space ${id}`);
+    if (!w || space?.geometry.type !== 'Polygon') throw new Error(`No polygon space ${id}`);
     const ring = space.geometry.coordinates[0] ?? [];
     return ring.slice(0, -1).map((p): [number, number] => {
       const q = w.map.project([p[0] ?? 0, p[1] ?? 0]);
@@ -27,7 +26,7 @@ export async function projectedCorners(page: Page, spaceId: string): Promise<Arr
   }, spaceId);
 }
 
-export async function projectedCentre(page: Page, spaceId: string): Promise<[number, number]> {
+export function projectedCentre(page: Page, spaceId: string): Promise<[number, number]> {
   return page.evaluate((id) => {
     const w = window.__wayfind;
     const space = w?.venue.space(id);
@@ -43,7 +42,7 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<Rgb> {
 }
 
 /** Colours down one screen column, read in one round trip. Index 0 is `y0`. */
-export async function columnPixels(page: Page, x: number, y0: number, y1: number): Promise<Rgb[]> {
+export function columnPixels(page: Page, x: number, y0: number, y1: number): Promise<Rgb[]> {
   return page.evaluate(([px, from, to]) => {
     const w = window.__wayfind;
     const out: Array<[number, number, number]> = [];
@@ -57,7 +56,7 @@ export async function columnPixels(page: Page, x: number, y0: number, y1: number
 }
 
 /** Colours along one screen row from `x0` to `x1` (either direction). */
-export async function rowPixels(page: Page, y: number, x0: number, x1: number): Promise<Rgb[]> {
+export function rowPixels(page: Page, y: number, x0: number, x1: number): Promise<Rgb[]> {
   return page.evaluate(([py, from, to]) => {
     const w = window.__wayfind;
     const out: Array<[number, number, number]> = [];

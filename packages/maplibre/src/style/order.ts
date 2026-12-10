@@ -45,5 +45,7 @@ export function sortLayers<T extends { id: string }>(layers: readonly T[]): T[] 
     if (rank < 0) throw new Error(`Layer "${layer.id}" is not in layerOrder()`);
     return { layer, rank };
   });
-  return ranked.sort((a, b) => a.rank - b.rank).map((entry) => entry.layer);
+  const sorted = [...ranked];
+  sorted.sort((a, b) => a.rank - b.rank);
+  return sorted.map((entry) => entry.layer);
 }

@@ -68,7 +68,7 @@ export interface VenueMapController {
   /** Resolves at the map's first idle, once the default level is drawn. */
   readonly ready: Promise<void>;
   /** The active 3D theme, or null in flat mode. */
-  getTheme(): WayfindTheme | null;
+  getActiveTheme(): WayfindTheme | null;
   /** Switch theme without reloading the style. Throws in flat mode. */
   setTheme(theme: ThemeInput): void;
   getLevel(): LevelId;

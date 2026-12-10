@@ -40,7 +40,7 @@ function applyLabelColors(theme: WayfindTheme | null): void {
   root.setProperty('--wf-label-halo', theme.color.label.halo);
 }
 
-const THEME_CHOICES: ReadonlyArray<{ value: ThemeInput; label: string }> = [
+const THEME_CHOICES: ReadonlyArray<{ value: Exclude<ThemeInput, WayfindTheme>; label: string }> = [
   { value: 'auto', label: 'Auto' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
@@ -130,11 +130,11 @@ function Demo(): React.JSX.Element {
   const [levelId, setLevelId] = useState<LevelId>(venue.defaultLevelId);
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [controller, setController] = useState<VenueMapController | null>(null);
-  const [themeName, setThemeName] = useState<ThemeInput>('auto');
+  const [themeName, setThemeName] = useState<Exclude<ThemeInput, WayfindTheme>>('auto');
 
   useEffect(() => {
     if (!controller) return undefined;
-    applyLabelColors(controller.getTheme());
+    applyLabelColors(controller.getActiveTheme());
     return controller.on('themechange', ({ theme }) => applyLabelColors(theme));
   }, [controller]);
 
@@ -212,9 +212,9 @@ function Demo(): React.JSX.Element {
         </label>
         <label className="field">
           <span>Map theme</span>
-          <select value={String(themeName)} onChange={(e) => setThemeName(e.target.value as ThemeInput)}>
+          <select value={themeName} onChange={(e) => setThemeName(e.target.value as Exclude<ThemeInput, WayfindTheme>)}>
             {THEME_CHOICES.map((choice) => (
-              <option key={String(choice.value)} value={String(choice.value)}>{choice.label}</option>
+              <option key={choice.value} value={choice.value}>{choice.label}</option>
             ))}
           </select>
         </label>

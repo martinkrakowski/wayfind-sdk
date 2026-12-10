@@ -44,7 +44,7 @@ function cartographyTheme(options: AttachVenueOptions): WayfindTheme | null {
 
 class Controller implements VenueMapController {
   theme;
-  readonly ready: Promise<void>;
+  ready: Promise<void> = Promise.resolve();
   private wayfindTheme: WayfindTheme | null;
   private readonly presentation: Presentation;
   private level: LevelId;
@@ -66,18 +66,23 @@ class Controller implements VenueMapController {
     this.presentation = this.wayfindTheme ? cartographyPresentation(() => this.wayfindTheme ?? this.fail()) : flatPresentation(this.theme);
     this.level = this.resolveInitialLevel();
     this.addSourcesAndLayers();
-    this.ready = this.whenIdle();
     this.rebuildLabels();
     this.listen('zoom', () => this.updateLabelVisibility());
     this.listen('click', (event) => this.handleClick(event));
     if (options.hover !== false) this.listen('mousemove', (event) => this.handleMove(event));
   }
 
+  /** Second construction step, called by `attachVenue`: starts the first-idle wait. */
+  init(): this {
+    this.ready = this.whenIdle();
+    return this;
+  }
+
   getLevel(): LevelId {
     return this.level;
   }
 
-  getTheme(): WayfindTheme | null {
+  getActiveTheme(): WayfindTheme | null {
     return this.wayfindTheme;
   }
 
@@ -302,5 +307,5 @@ class Controller implements VenueMapController {
  * or destroys the map.
  */
 export function attachVenue(map: MapLike, venue: Venue, options: AttachVenueOptions): VenueMapController {
-  return new Controller(map, venue, options);
+  return new Controller(map, venue, options).init();
 }

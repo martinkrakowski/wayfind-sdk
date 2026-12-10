@@ -1,6 +1,7 @@
 import { CATEGORIES, EXTRUDED_CATEGORIES } from './categories.js';
 import { contrast, deltaE, parseColor, simulateDeficiency, toLab } from './color.js';
 import type { VisionDeficiency } from './color.js';
+import type { SpaceCategory } from '@wayfind-sdk/core';
 import type { ThemeViolation, WayfindTheme } from './types.js';
 
 export const MIN_LABEL_CONTRAST = 4.5;
@@ -61,18 +62,26 @@ function simulated(color: string, kind: VisionDeficiency | undefined): ReturnTyp
   return kind === undefined ? rgb : simulateDeficiency(rgb, kind);
 }
 
+function categoryPairs(): Array<[SpaceCategory, SpaceCategory]> {
+  const pairs: Array<[SpaceCategory, SpaceCategory]> = [];
+  CATEGORIES.forEach((a, i) => {
+    for (const b of CATEGORIES.slice(i + 1)) pairs.push([a, b]);
+  });
+  return pairs;
+}
+
+function separationMessage(a: string, b: string, diff: number, kind: VisionDeficiency | undefined): string {
+  const view = kind ? ` under ${kind}` : '';
+  return `${a} and ${b} differ by ΔE ${diff.toFixed(1)}${view}, need ${MIN_CATEGORY_DELTA_E}`;
+}
+
 function checkSeparation(theme: WayfindTheme, out: ThemeViolation[]): void {
   const views: Array<VisionDeficiency | undefined> = [undefined, 'deuteranopia', 'protanopia'];
+  const colors = theme.color.unit.byCategory;
   for (const kind of views) {
-    for (let i = 0; i < CATEGORIES.length; i++) {
-      for (let j = i + 1; j < CATEGORIES.length; j++) {
-        const [a, b] = [CATEGORIES[i], CATEGORIES[j]];
-        if (a === undefined || b === undefined) continue;
-        const diff = deltaE(simulated(theme.color.unit.byCategory[a], kind), simulated(theme.color.unit.byCategory[b], kind));
-        if (diff < MIN_CATEGORY_DELTA_E) {
-          out.push({ criterion: 'C8', message: `${a} and ${b} differ by ΔE ${diff.toFixed(1)}${kind ? ` under ${kind}` : ''}, need ${MIN_CATEGORY_DELTA_E}` });
-        }
-      }
+    for (const [a, b] of categoryPairs()) {
+      const diff = deltaE(simulated(colors[a], kind), simulated(colors[b], kind));
+      if (diff < MIN_CATEGORY_DELTA_E) out.push({ criterion: 'C8', message: separationMessage(a, b, diff, kind) });
     }
   }
 }
