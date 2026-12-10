@@ -154,6 +154,31 @@ Symbol labels need a font: put `labelFontFaces(url)` in the style as `"font-face
 
 Provenance: the icon paths in `src/icons/paths.ts` are original drawings made for this project (no third-party artwork). The font is Inter, latin 600 subset, under the SIL Open Font License 1.1 (`fonts/LICENSE-FONT.txt`).
 
+## Street-map underlay (optional)
+
+`@wayfind-sdk/maplibre/basemap` draws the venue over an [OpenFreeMap](https://openfreemap.org) street map (OpenMapTiles data from OpenStreetMap; no API key), restyled in low-contrast greys. It is a separate entry so the main bundle stays within its budget, and it is off unless you use it: the default `BLANK_STYLE` requests no tiles.
+
+```ts
+import { basemapMapOptions, basemapTheme } from '@wayfind-sdk/maplibre/basemap';
+import { attachVenue, labelFontFaces, lightTheme } from '@wayfind-sdk/maplibre';
+
+const { style, attributionControl } = basemapMapOptions({ fontUrl, fade: { fromZoom: 19 } });
+const map = new maplibregl.Map({ container, style, attributionControl, ...cartographyMapOptions() });
+attachVenue(map, venue, { Marker, cartography: { theme: basemapTheme(lightTheme) } });
+```
+
+| Export | What |
+|---|---|
+| `basemapStyle(options)` | A MapLibre style: the underlay only. Venue layers are added above it by `attachVenue`. |
+| `basemapMapOptions(options)` | `{ style, attributionControl }`. The control shows the attribution and cannot be switched off by this call. |
+| `basemapTheme(theme)` | The theme with a transparent cartography background, so the street map shows through. |
+| `basemapLayers(options)` | The sources and layers, to compose your own style. |
+| `BASEMAP_ATTRIBUTION` | OpenFreeMap, (c) OpenMapTiles, (c) OpenStreetMap contributors. |
+
+Options: `tone` (`light` or `dark`), `opacity`, `fade: { fromZoom, toZoom? }` (the basemap fades out and the background blends to `venueBackground`, so indoor detail dominates), `fontUrl` (merged as `font-faces`), `tilesUrl` (a self-hosted TileJSON). The attribution is on the tile source and in `basemapMapOptions`; do not pass `attributionControl: false` on a basemap map, because the licences require it to be visible.
+
+The venue must be georeferenced on real land to be meaningful; a venue anchored at sea shows an empty street map. Tiles load from the network, so visual tests keep the underlay off. The example app turns it on with `?basemap=1` or its "Street map underlay" switch.
+
 ## Multi-floor: ghosting, connectors, transition, stacked view
 
 Import from `@wayfind-sdk/maplibre/floors`. It is a separate entry so the main bundle stays within its budget.

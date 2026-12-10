@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- `@wayfind-sdk/maplibre/basemap` (opt-in, off by default): an OpenFreeMap street-map underlay restyled muted, with an optional zoom fade, mandatory attribution (`basemapMapOptions`) and `basemapTheme`. The example app has a switch (`?basemap=1`).
 - `@wayfind-sdk/maplibre/three` (experimental, opt-in): a three.js custom layer sharing the map's depth buffer, with a route tube (walked/remaining split by one uniform) and sloped escalator ramps. `three` is an optional peer dependency; no other entry imports it, and `npm run check:size` fails if one does.
 - Monorepo scaffold with guard rails: forbidden-names and package-boundary checks, CI.
 - `@wayfind-sdk/core`: venue types, validation and parsing, geometry, localisation, a local router with `via`, step-free and `rank`, manoeuvres and English instruction text.

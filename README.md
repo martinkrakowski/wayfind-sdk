@@ -57,6 +57,7 @@ A venue is one GeoJSON `FeatureCollection` with a `wayfind` member and features 
 | Plug in a server | implement `RoutingProvider` | core |
 | Draw the venue | `attachVenue(map, venue, { Marker })` returns a controller (levels, markers, clicks, labels) | maplibre |
 | Draw a route | `createRouteOverlay(controller)`, `fitRoute`, `fitFeatures`, `focusManeuver` | maplibre |
+| Street-map underlay | `basemapMapOptions()`, `basemapTheme(theme)` from `@wayfind-sdk/maplibre/basemap` (OpenFreeMap, off by default; see [docs/maplibre.md](docs/maplibre.md#street-map-underlay-optional)) | maplibre |
 | React | `WayfindProvider`, `useRoute`, `VenueMapView`, `RouteLayer` (see [React](#react)) | react |
 | Adapters | `createGeoJsonAdapter(source)`, `searchVenue(venue, query)`, `runAdapterConformance(suite)` | core, `core/testing` |
 | INDRZ | `createIndrzAdapter({ baseUrl })` (see [Adapters](#adapters)) | adapter-indrz |

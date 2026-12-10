@@ -16,6 +16,10 @@
       "types": "./dist/floors/index.d.ts",
       "default": "./dist/floors/index.js"
     },
+    "./basemap": {
+      "types": "./dist/basemap/index.d.ts",
+      "default": "./dist/basemap/index.js"
+    },
     "./quality": {
       "types": "./dist/quality/index.d.ts",
       "default": "./dist/quality/index.js"
