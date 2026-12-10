@@ -17,7 +17,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "build:venue": "esbuild src/greenfield-commons/build.ts --bundle --platform=node --format=esm --packages=external --define:process.env.GF_OUT=\\\"src/greenfield-commons/venue.json\\\" --outfile=../../node_modules/.cache/greenfield-commons-build.mjs --log-level=warning && node ../../node_modules/.cache/greenfield-commons-build.mjs"
   },
   "engines": {
     "node": ">=20"
